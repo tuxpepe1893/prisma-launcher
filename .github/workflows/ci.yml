@@ -114,6 +114,7 @@ jobs:
             build-essential \
             ca-certificates \
             cmake \
+            cmark \
             dpkg-dev \
             extra-cmake-modules \
             fakeroot \

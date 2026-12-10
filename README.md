@@ -196,7 +196,7 @@ ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
 ```bash
 sudo apt update
 sudo apt install -y \
-  build-essential cmake dpkg-dev extra-cmake-modules fakeroot \
+  build-essential cmake cmark dpkg-dev extra-cmake-modules fakeroot \
   libcmark-dev libarchive-dev libgl-dev libqrencode-dev libtomlplusplus-dev \
   ninja-build openjdk-21-jdk pkg-config python3 \
   qt6-base-dev qt6-base-dev-tools qt6-image-formats-plugins \
