@@ -6,6 +6,7 @@
 #include "ui/pages/BasePageProvider.h"
 #include "ui/pages/instance/InstanceSettingsPage.h"
 #include "ui/pages/instance/HorizonInstancePage.h"
+#include "ui/pages/instance/HorizonModsPage.h"
 #include "ui/pages/instance/LogPage.h"
 #include "ui/pages/instance/ManagedPackPage.h"
 #include "ui/pages/instance/ModFolderPage.h"
@@ -29,23 +30,16 @@ class InstancePageProvider : protected QObject, public BasePageProvider {
     {
         QList<BasePage*> values;
         values.append(new LogPage(inst));
-        values.append(new VersionPage(inst));
-        values.append(ManagedPackPage::createPage(inst));
-        auto modsPage = new ModFolderPage(inst, inst->loaderModList());
-        modsPage->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
-        values.append(modsPage);
-        values.append(new CoreModFolderPage(inst, inst->coreModList()));
-        values.append(new NilModFolderPage(inst, inst->nilModList()));
+        values.append(new HorizonModsPage(inst));
         values.append(new ResourcePackPage(inst, inst->resourcePackList()));
         values.append(new GlobalDataPackPage(inst));
-        values.append(new TexturePackPage(inst, inst->texturePackList()));
         values.append(new ShaderPackPage(inst, inst->shaderPackList()));
         values.append(new NotesPage(inst));
         values.append(new WorldListPage(inst, inst->worldList()));
         values.append(new ServersPage(inst));
         values.append(new ScreenshotsPage(FS::PathCombine(inst->gameRoot(), "screenshots")));
-        values.append(new InstanceSettingsPage(inst));
         values.append(new HorizonInstancePage(inst));
+        values.append(new InstanceSettingsPage(inst));
         values.append(new OtherLogsPage("logs", tr("Other Logs"), "Other-Logs", inst));
         return values;
     }

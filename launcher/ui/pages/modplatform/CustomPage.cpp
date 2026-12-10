@@ -60,54 +60,13 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
     connect(m_ui->experimentsFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
     connect(m_ui->refreshBtn, &QPushButton::clicked, this, &CustomPage::refresh);
 
-    connect(m_ui->loaderVersionList, &VersionSelectWidget::selectedVersionChanged, this, &CustomPage::setSelectedLoaderVersion);
-
-    // NOTE: for some reason the ratio button group doesn't work properly if this is in the UI file
-    auto* noLoader = new QRadioButton(tr("None"), this);
-    m_ui->modLoaderLayout->addWidget(noLoader);
-    noLoader->setChecked(true);
-    connect(noLoader, &QRadioButton::toggled, this, [this](const bool toggled) {
-        if (!toggled) {
-            return;
-        }
-
-        m_selectedLoaderVersion = nullptr;
-        m_selectedLoader = ModLoaderType::Invalid;
-
-        updateLoaderList();
-    });
-    updateLoaderList();
-
-    for (const auto loader : ModLoaderType::all()) {
-        const auto componentId = loader.componentId();
-        if (!componentId.has_value()) {
-            continue;
-        }
-
-        // NOTE: the parent needs to be the same as the none filter to share the same group
-        auto* radioButton = new QRadioButton(loader.displayName(), this);
-
-        if (const auto icon = loader.icon(); icon.has_value()) {
-            radioButton->setIcon(QIcon::fromTheme(icon.value()));
-        }
-
-        m_ui->modLoaderLayout->addWidget(radioButton);
-        connect(radioButton, &QRadioButton::toggled, this, [this, loader, componentId = componentId.value()](const bool toggled) {
-            if (!toggled) {
-                return;
-            }
-
-            m_selectedLoader = loader;
-
-            auto vlist = APPLICATION->metadataIndex()->get(componentId);
-            m_ui->loaderVersionList->initialize(vlist.get());
-            m_ui->loaderVersionList->selectRecommended();
-
-            updateLoaderList();
-        });
-    }
-
-    connect(m_ui->loaderRefreshBtn, &QPushButton::clicked, this, &CustomPage::loaderRefresh);
+    // Horizon does not use Java mod loaders (Forge/NeoForge/Fabric/Quilt/LiteLoader).
+    m_selectedLoaderVersion = nullptr;
+    m_selectedLoader = ModLoaderType::Invalid;
+    m_ui->line->hide();
+    m_ui->loaderLabel->hide();
+    m_ui->loaderVersionList->hide();
+    m_ui->loaderRefreshBtn->hide();
 }
 
 void CustomPage::openedImpl()

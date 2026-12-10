@@ -144,9 +144,9 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         connect(m_instance, &BaseInstance::statusChanged, this, &InstanceWindow::on_instanceStatusChanged);
     }
 
-    // add ourself as the modpack page's instance window
-    {
-        static_cast<ManagedPackPage*>(m_container->getPage("managed_pack"))->setInstanceWindow(this);
+    // add ourself as the modpack page's instance window (if present)
+    if (auto* managedPackPage = dynamic_cast<ManagedPackPage*>(m_container->getPage("managed_pack"))) {
+        managedPackPage->setInstanceWindow(this);
     }
 
     show();

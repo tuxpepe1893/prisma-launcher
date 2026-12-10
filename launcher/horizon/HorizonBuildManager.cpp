@@ -157,7 +157,20 @@ EnsureHorizonBuild::EnsureHorizonBuild(LaunchTask* parent,
 
 void EnsureHorizonBuild::executeTask()
 {
+    if (m_state == Task::State::AbortedByUser) {
+        emitFailed(tr("Task aborted."));
+        return;
+    }
+    setStatus(tr("Locating Horizon build..."));
     emit progressReportingRequest();
+}
+
+void EnsureHorizonBuild::proceed()
+{
+    if (m_aborted) {
+        emitAborted();
+        return;
+    }
     setStatus(tr("Locating Horizon build..."));
 
     if (!m_customBuildPath.isEmpty()) {
@@ -213,6 +226,7 @@ bool EnsureHorizonBuild::fallbackToCachedOrFail(const QString& reason)
         emitSucceeded();
         return true;
     }
+    qWarning() << "EnsureHorizonBuild failed:" << reason;
     emit logLine(reason, MessageLevel::Fatal);
     emitFailed(reason);
     return false;
@@ -405,29 +419,32 @@ void EnsureHorizonBuild::extractArchiveAsync(const QString& archivePath,
     setStatus(tr("Extracting Horizon build..."));
     FS::deletePath(targetDir);
     FS::ensureFolderPathExists(targetDir);
+    const QString canonicalTargetDir = QFileInfo(targetDir).canonicalFilePath().isEmpty()
+                                           ? targetDir
+                                           : QFileInfo(targetDir).canonicalFilePath();
 
     m_extractWatcher = new QFutureWatcher<Result<QStringList>>(this);
     connect(m_extractWatcher, &QFutureWatcher<Result<QStringList>>::finished, this,
-            [this, archivePath, targetDir, expectedSha256, releaseName]() {
+            [this, archivePath, canonicalTargetDir, expectedSha256, releaseName]() {
                 const auto result = m_extractWatcher->result();
                 m_extractWatcher->deleteLater();
                 m_extractWatcher = nullptr;
                 QFile::remove(archivePath);
 
                 if (m_aborted) {
-                    FS::deletePath(targetDir);
+                    FS::deletePath(canonicalTargetDir);
                     emitAborted();
                     return;
                 }
                 if (!result) {
-                    FS::deletePath(targetDir);
+                    FS::deletePath(canonicalTargetDir);
                     fallbackToCachedOrFail(tr("Failed to extract Horizon archive: %1").arg(result.error()));
                     return;
                 }
 
-                auto build = resolveBuildInDirectory(targetDir, m_releaseTag, releaseName, expectedSha256);
+                auto build = resolveBuildInDirectory(canonicalTargetDir, m_releaseTag, releaseName, expectedSha256);
                 if (!build) {
-                    FS::deletePath(targetDir);
+                    FS::deletePath(canonicalTargetDir);
                     fallbackToCachedOrFail(tr("Extracted Horizon archive is missing %1, %2, or research-lock.json.")
                                                .arg(clientExecutableName(), prepareExecutableName()));
                     return;
@@ -441,7 +458,8 @@ void EnsureHorizonBuild::extractArchiveAsync(const QString& archivePath,
             });
 
     m_extractWatcher->setFuture(QtConcurrent::run(QThreadPool::globalInstance(),
-                                                  QOverload<QString, QString>::of(MMCZip::extractDir), archivePath, targetDir));
+                                                  QOverload<QString, QString>::of(MMCZip::extractDir), archivePath,
+                                                  canonicalTargetDir));
 }
 
 }  // namespace Horizon

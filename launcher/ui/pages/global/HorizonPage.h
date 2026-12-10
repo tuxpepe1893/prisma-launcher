@@ -37,7 +37,6 @@ class HorizonPage : public QWidget, public BasePage {
     void applySettings();
     void updateCachedStatus();
 
-    QCheckBox* m_enabledCheck = nullptr;
     QLineEdit* m_releaseTagEdit = nullptr;
     QCheckBox* m_autoUpdateCheck = nullptr;
     QLineEdit* m_customBuildEdit = nullptr;

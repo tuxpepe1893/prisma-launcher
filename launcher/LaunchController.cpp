@@ -57,6 +57,7 @@
 #include "BuildConfig.h"
 #include "JavaCommon.h"
 #include "launch/steps/TextPrint.h"
+#include "minecraft/MinecraftInstance.h"
 #include "tasks/Task.h"
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
 
@@ -66,11 +67,6 @@ void LaunchController::executeTask()
 {
     if (!m_instance) {
         emitFailed(tr("No instance specified!"));
-        return;
-    }
-
-    if (!JavaCommon::checkJVMArgs(m_instance->settings()->get("JvmArgs").toString(), m_parentWidget)) {
-        emitFailed(tr("Invalid Java arguments specified. Please fix this first."));
         return;
     }
 

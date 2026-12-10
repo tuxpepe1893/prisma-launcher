@@ -1210,83 +1210,18 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
         process->appendStep(step);
     }
 
-    if (isHorizonEnabled()) {
-        if (session->launchMode != LaunchMode::Offline) {
-            process->appendStep(makeShared<ClaimAccount>(pptr, session));
-        }
-
-        auto horizonCtx = std::make_shared<Horizon::LaunchContext>();
-        process->appendStep(makeShared<Horizon::EnsureHorizonBuild>(pptr, horizonCtx, horizonReleaseTag(), horizonCustomBuildPath(),
-                                                                    horizonAutoUpdate()));
-        process->appendStep(
-            makeShared<Horizon::HorizonPrepareStep>(pptr, horizonCtx, session, horizonCustomResourcesPath()));
-        auto launchStep = makeShared<Horizon::HorizonLaunchStep>(pptr, horizonCtx, session, targetToJoin);
-        launchStep->setWorkingDirectory(gameRoot());
-        process->appendStep(launchStep);
-    } else {
-        // load meta
-        {
-            auto mode = session->launchMode != LaunchMode::Offline ? Net::Mode::Online : Net::Mode::Offline;
-            process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, mode)));
-        }
-
-        // check java
-        {
-            process->appendStep(makeShared<AutoInstallJava>(pptr));
-            process->appendStep(makeShared<CheckJava>(pptr));
-            // verify that minimum Java requirements are met
-            process->appendStep(makeShared<VerifyJavaInstall>(pptr));
-        }
-
-        // if we aren't in offline mode
-        if (session->launchMode != LaunchMode::Offline) {
-            process->appendStep(makeShared<ClaimAccount>(pptr, session));
-            for (auto t : createUpdateTask()) {
-                process->appendStep(makeShared<TaskStepWrapper>(pptr, t));
-            }
-        } else {
-            process->appendStep(makeShared<EnsureOfflineLibraries>(pptr, this));
-        }
-
-        // if there are any jar mods
-        {
-            process->appendStep(makeShared<ModMinecraftJar>(pptr));
-        }
-
-        // Scan mods folders for mods
-        {
-            process->appendStep(makeShared<ScanModFolders>(pptr));
-        }
-
-        // make sure we have enough RAM, warn the user if we don't
-        {
-            process->appendStep(makeShared<EnsureAvailableMemory>(pptr, this));
-        }
-
-        // print some instance info here...
-        {
-            process->appendStep(makeShared<PrintInstanceInfo>(pptr, session, targetToJoin));
-        }
-
-        // extract native jars if needed
-        {
-            process->appendStep(makeShared<ExtractNatives>(pptr));
-        }
-
-        // reconstruct assets if needed
-        {
-            process->appendStep(makeShared<ReconstructAssets>(pptr));
-        }
-
-        {
-            // actually launch the game
-            auto step = makeShared<LauncherPartLaunch>(pptr);
-            step->setWorkingDirectory(gameRoot());
-            step->setAuthSession(session);
-            step->setTargetToJoin(targetToJoin);
-            process->appendStep(step);
-        }
+    if (session->launchMode != LaunchMode::Offline) {
+        process->appendStep(makeShared<ClaimAccount>(pptr, session));
     }
+
+    auto horizonCtx = std::make_shared<Horizon::LaunchContext>();
+    process->appendStep(makeShared<Horizon::EnsureHorizonBuild>(pptr, horizonCtx, horizonReleaseTag(), horizonCustomBuildPath(),
+                                                                horizonAutoUpdate()));
+    process->appendStep(
+        makeShared<Horizon::HorizonPrepareStep>(pptr, horizonCtx, session, horizonCustomResourcesPath()));
+    auto launchStep = makeShared<Horizon::HorizonLaunchStep>(pptr, horizonCtx, session, targetToJoin);
+    launchStep->setWorkingDirectory(gameRoot());
+    process->appendStep(launchStep);
 
     // run post-exit command if that's needed
     if (!getPostExitCommand().isEmpty()) {
@@ -1312,7 +1247,7 @@ JavaVersion MinecraftInstance::getJavaVersion()
 
 bool MinecraftInstance::isHorizonEnabled() const
 {
-    return m_settings->get(QString::fromLatin1(Horizon::SETTING_ENABLED)).toBool();
+    return true;
 }
 
 QString MinecraftInstance::horizonReleaseTag() const

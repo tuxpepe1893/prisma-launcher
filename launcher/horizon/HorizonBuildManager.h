@@ -61,6 +61,7 @@ class EnsureHorizonBuild : public LaunchStep {
     ~EnsureHorizonBuild() override = default;
 
     void executeTask() override;
+    void proceed() override;
     bool canAbort() const override { return true; }
     bool abort() override;
 

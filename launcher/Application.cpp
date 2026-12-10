@@ -935,7 +935,6 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             m_globalSettingsProvider->addPage<AppearancePage>();
             m_globalSettingsProvider->addPage<MinecraftPage>();
             m_globalSettingsProvider->addPage<HorizonPage>();
-            m_globalSettingsProvider->addPage<JavaPage>();
             m_globalSettingsProvider->addPage<AccountListPage>();
             m_globalSettingsProvider->addPage<APIPage>();
             m_globalSettingsProvider->addPage<ExternalToolsPage>();
@@ -1305,11 +1304,8 @@ bool Application::createSetupWizard()
             setupWizard.addPage(new LanguageWizardPage(&setupWizard));
         }
 
-        if (javaRequired) {
-            setupWizard.addPage(new JavaWizardPage(&setupWizard));
-        } else if (askjava) {
-            setupWizard.addPage(new AutoJavaWizardPage(&setupWizard));
-        }
+        Q_UNUSED(javaRequired)
+        Q_UNUSED(askjava)
 
         if (pasteInterventionRequired) {
             setupWizard.addPage(new PasteWizardPage(&setupWizard));

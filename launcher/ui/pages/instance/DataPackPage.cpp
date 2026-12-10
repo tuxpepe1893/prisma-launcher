@@ -34,7 +34,7 @@ DataPackPage::DataPackPage(MinecraftInstance* instance, DataPackFolderModel* mod
     m_ui->actionDownloadItem->setEnabled(true);
     m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, m_ui->actionDownloadItem);
 
-    connect(m_ui->actionDownloadItem, &QAction::triggered, this, &DataPackPage::downloadDataPacks);
+    m_ui->actionDownloadItem->setVisible(false);
 
     m_ui->actionUpdateItem->setToolTip(tr("Try to check or update all selected data packs (all data packs if none are selected)"));
     connect(m_ui->actionUpdateItem, &QAction::triggered, this, &DataPackPage::updateDataPacks);

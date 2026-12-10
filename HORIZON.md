@@ -17,10 +17,14 @@ When launching an instance (with **Horizon** enabled by default):
    - Launches `horizon-client` directly without a JVM, passing `--resources`, `--game-dir`, `--home`, window size/fullscreen, QuickPlay targets, and either `--session-stdin` (JSON piped to stdin and closed, never on the command line) for online MSA accounts or `--developer-single-player` for offline single-player.
    - Isolates `saves/`, `horizon-mods/`, `shaderpacks/`, `logs/`, and `crash-reports/` per instance, and parses `Horizon: crash report saved to <path>` on non-zero exit codes.
 
-## Configuration
+## Configuration & Horizon-Only Ecosystem
 
-- **Global Settings → Horizon**: Toggle Horizon on/off (default: **ON**), set release tag (`nightly`), toggle auto-update, or point to custom build / prepared resources folders.
-- **Instance Settings → Horizon**: Override global Horizon settings per instance (e.g., to switch a specific instance back to legacy Java Minecraft).
+This fork removes Java Minecraft launching, Java mod loaders (Forge/NeoForge/Fabric/Quilt/LiteLoader), Java mod folders, and Java modpack platforms (Modrinth/CurseForge/FTB/ATLauncher/Technic), relying exclusively on the **[Horizon](https://playhorizon.dev/)** ecosystem:
+
+- **Global Settings → Horizon**: Configure Horizon release tag (`nightly`), auto-update, or custom build / prepared resources folders.
+- **Instance → Horizon Mods**: Manage `.hmod` mods in `horizon-mods/` and `horizon-mods.txt`, with direct access to `https://playhorizon.dev/mods`.
+- **Instance → Horizon**: Override release tag, auto-update, or custom paths per instance.
+- **macOS Packaging & Signing**: Run `./scripts/macos_build_sign_install.sh` to build Release, bundle Qt/Homebrew dependencies, sign with `Developer ID Application: FINDEAT LTD (48R46AVQST)`, verify, and install to `/Applications/Prism Launcher.app`.
 
 ## Building on macOS (Apple Silicon)
 

@@ -35,9 +35,6 @@ HorizonInstancePage::HorizonInstancePage(MinecraftInstance* instance, QWidget* p
     m_settingsGroup = new QGroupBox(tr("Instance Horizon Settings"), this);
     auto* form = new QFormLayout(m_settingsGroup);
 
-    m_enabledCheck = new QCheckBox(tr("Use Horizon (playhorizon.dev) instead of Java Minecraft"), m_settingsGroup);
-    form->addRow(m_enabledCheck);
-
     m_releaseTagEdit = new QLineEdit(m_settingsGroup);
     m_releaseTagEdit->setPlaceholderText(QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG));
     form->addRow(tr("Release tag:"), m_releaseTagEdit);
@@ -87,7 +84,6 @@ void HorizonInstancePage::loadSettings()
 {
     auto s = m_instance->settings();
     m_overrideCheck->setChecked(s->get(QString::fromLatin1(Horizon::SETTING_OVERRIDE_INSTANCE)).toBool());
-    m_enabledCheck->setChecked(s->get(QString::fromLatin1(Horizon::SETTING_ENABLED)).toBool());
     m_releaseTagEdit->setText(s->get(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG)).toString());
     m_autoUpdateCheck->setChecked(s->get(QString::fromLatin1(Horizon::SETTING_AUTO_UPDATE)).toBool());
     m_customBuildEdit->setText(s->get(QString::fromLatin1(Horizon::SETTING_CUSTOM_BUILD_PATH)).toString());
@@ -108,7 +104,7 @@ bool HorizonInstancePage::apply()
     const bool overrideEnabled = m_overrideCheck->isChecked();
     s->set(QString::fromLatin1(Horizon::SETTING_OVERRIDE_INSTANCE), overrideEnabled);
     if (overrideEnabled) {
-        s->set(QString::fromLatin1(Horizon::SETTING_ENABLED), m_enabledCheck->isChecked());
+        s->set(QString::fromLatin1(Horizon::SETTING_ENABLED), true);
         const QString tag = m_releaseTagEdit->text().trimmed();
         s->set(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG),
                tag.isEmpty() ? QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG) : tag);

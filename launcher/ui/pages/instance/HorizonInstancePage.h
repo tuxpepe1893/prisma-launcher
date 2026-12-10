@@ -39,7 +39,6 @@ class HorizonInstancePage : public QWidget, public BasePage {
     MinecraftInstance* m_instance = nullptr;
     QCheckBox* m_overrideCheck = nullptr;
     QGroupBox* m_settingsGroup = nullptr;
-    QCheckBox* m_enabledCheck = nullptr;
     QLineEdit* m_releaseTagEdit = nullptr;
     QCheckBox* m_autoUpdateCheck = nullptr;
     QLineEdit* m_customBuildEdit = nullptr;

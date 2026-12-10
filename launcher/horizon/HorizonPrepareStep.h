@@ -32,6 +32,7 @@ class HorizonPrepareStep : public LaunchStep {
     ~HorizonPrepareStep() override = default;
 
     void executeTask() override;
+    void proceed() override;
     bool canAbort() const override { return true; }
     bool abort() override;
 

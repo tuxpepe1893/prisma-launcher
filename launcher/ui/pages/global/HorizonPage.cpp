@@ -33,9 +33,6 @@ HorizonPage::HorizonPage(QWidget* parent) : QWidget(parent)
     auto* runtimeGroup = new QGroupBox(tr("Horizon Runtime (Minecraft in Rust)"), this);
     auto* form = new QFormLayout(runtimeGroup);
 
-    m_enabledCheck = new QCheckBox(tr("Use Horizon (playhorizon.dev) instead of default Java Minecraft"), runtimeGroup);
-    form->addRow(m_enabledCheck);
-
     m_releaseTagEdit = new QLineEdit(runtimeGroup);
     m_releaseTagEdit->setPlaceholderText(QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG));
     form->addRow(tr("Release tag:"), m_releaseTagEdit);
@@ -97,7 +94,6 @@ HorizonPage::HorizonPage(QWidget* parent) : QWidget(parent)
 void HorizonPage::loadSettings()
 {
     auto s = APPLICATION->settings();
-    m_enabledCheck->setChecked(s->get(QString::fromLatin1(Horizon::SETTING_ENABLED)).toBool());
     m_releaseTagEdit->setText(s->get(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG)).toString());
     m_autoUpdateCheck->setChecked(s->get(QString::fromLatin1(Horizon::SETTING_AUTO_UPDATE)).toBool());
     m_customBuildEdit->setText(s->get(QString::fromLatin1(Horizon::SETTING_CUSTOM_BUILD_PATH)).toString());
@@ -108,7 +104,7 @@ void HorizonPage::loadSettings()
 void HorizonPage::applySettings()
 {
     auto s = APPLICATION->settings();
-    s->set(QString::fromLatin1(Horizon::SETTING_ENABLED), m_enabledCheck->isChecked());
+    s->set(QString::fromLatin1(Horizon::SETTING_ENABLED), true);
     const QString tag = m_releaseTagEdit->text().trimmed();
     s->set(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG),
            tag.isEmpty() ? QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG) : tag);

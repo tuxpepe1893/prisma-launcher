@@ -239,7 +239,20 @@ bool HorizonPrepareStep::hasValidOwnerSession() const
 
 void HorizonPrepareStep::executeTask()
 {
+    if (m_state == Task::State::AbortedByUser) {
+        emitFailed(tr("Task aborted."));
+        return;
+    }
+    setStatus(tr("Checking Horizon Launch API & prepared resources..."));
     emit progressReportingRequest();
+}
+
+void HorizonPrepareStep::proceed()
+{
+    if (m_aborted) {
+        emitAborted();
+        return;
+    }
     setStatus(tr("Checking Horizon Launch API & prepared resources..."));
 
     if (!m_ctx || !m_ctx->build.isValid()) {
@@ -385,6 +398,47 @@ void HorizonPrepareStep::ensureLibrariesAndAssets()
     }
     const QJsonObject manifest = QJsonDocument::fromJson(jsonFile.readAll()).object();
 
+    // Ensure asset index is downloaded first before queueing the main download batch
+    const QJsonObject assetIndex = manifest.value(QStringLiteral("assetIndex")).toObject();
+    const QString assetIndexId = assetIndex.value(QStringLiteral("id")).toString();
+    const QString assetIndexUrl = assetIndex.value(QStringLiteral("url")).toString();
+    const QString assetIndexSha1 = assetIndex.value(QStringLiteral("sha1")).toString().toLower();
+    const QString assetIndexPath = FS::PathCombine(m_assetsDir, QStringLiteral("indexes"), QStringLiteral("%1.json").arg(assetIndexId));
+
+    if (!QFileInfo::exists(assetIndexPath) || (!assetIndexSha1.isEmpty() && sha1FileHex(assetIndexPath) != assetIndexSha1)) {
+        if (!hasValidOwnerSession()) {
+            emitFailed(tr("Downloading Minecraft %1 assets requires signing in with a Microsoft account that owns Minecraft: Java Edition.").arg(mcVersion));
+            return;
+        }
+        FS::ensureFilePathExists(assetIndexPath);
+        auto idxReq = Net::Request::makeFile(QUrl(assetIndexUrl), assetIndexPath, Net::Request::Option::MakeEternal | Net::Request::Option::AutoRetry);
+        if (!assetIndexSha1.isEmpty()) {
+            idxReq->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, assetIndexSha1));
+        }
+        auto idxJob = makeShared<NetJob>(tr("Download Minecraft %1 asset index").arg(mcVersion), APPLICATION->network());
+        idxJob->addNetAction(idxReq);
+        idxJob->setAskRetry(false);
+        m_activeJob = idxJob;
+
+        connect(idxJob.get(), &Task::succeeded, this, [this]() {
+            m_activeJob.reset();
+            if (!m_aborted) {
+                ensureLibrariesAndAssets();
+            } else {
+                emitAborted();
+            }
+        });
+        connect(idxJob.get(), &Task::failed, this, [this](QString reason) {
+            m_activeJob.reset();
+            emitFailed(tr("Failed to download Minecraft asset index: %1").arg(reason));
+        });
+        idxJob->start();
+        return;
+    }
+
+    m_clientJarPath.clear();
+    m_serverJarPath.clear();
+
     // Locate client jar
     const QString prismClientJar = FS::PathCombine(m_librariesDir, QStringLiteral("com/mojang/minecraft/%1/minecraft-%1-client.jar").arg(mcVersion));
     const QString officialClientJar = FS::PathCombine(officialDir, QStringLiteral("versions/%1/%1.jar").arg(mcVersion));
@@ -448,65 +502,24 @@ void HorizonPrepareStep::ensureLibrariesAndAssets()
         }
     }
 
-    // Check asset index
-    const QJsonObject assetIndex = manifest.value(QStringLiteral("assetIndex")).toObject();
-    const QString assetIndexId = assetIndex.value(QStringLiteral("id")).toString();
-    const QString assetIndexUrl = assetIndex.value(QStringLiteral("url")).toString();
-    const QString assetIndexSha1 = assetIndex.value(QStringLiteral("sha1")).toString().toLower();
-    const QString assetIndexPath = FS::PathCombine(m_assetsDir, QStringLiteral("indexes"), QStringLiteral("%1.json").arg(assetIndexId));
-
-    auto queueAssetObjects = [&]() {
+    // Queue missing asset objects
+    {
         QFile idxFile(assetIndexPath);
-        if (!idxFile.open(QIODevice::ReadOnly)) {
-            return;
-        }
-        const QJsonObject objects = QJsonDocument::fromJson(idxFile.readAll()).object().value(QStringLiteral("objects")).toObject();
-        for (auto it = objects.begin(); it != objects.end(); ++it) {
-            const QString hash = it.value().toObject().value(QStringLiteral("hash")).toString().toLower();
-            if (hash.size() < 2) {
-                continue;
+        if (idxFile.open(QIODevice::ReadOnly)) {
+            const QJsonObject objects = QJsonDocument::fromJson(idxFile.readAll()).object().value(QStringLiteral("objects")).toObject();
+            for (auto it = objects.begin(); it != objects.end(); ++it) {
+                const QString hash = it.value().toObject().value(QStringLiteral("hash")).toString().toLower();
+                if (hash.size() < 2) {
+                    continue;
+                }
+                const QString rel = QStringLiteral("%1/%2").arg(hash.left(2), hash);
+                const QString objPath = FS::PathCombine(m_assetsDir, QStringLiteral("objects"), rel);
+                if (!QFileInfo::exists(objPath)) {
+                    queueFile(QUrl(QStringLiteral("https://resources.download.minecraft.net/%1").arg(rel)), objPath, hash);
+                }
             }
-            const QString rel = QStringLiteral("%1/%2").arg(hash.left(2), hash);
-            const QString objPath = FS::PathCombine(m_assetsDir, QStringLiteral("objects"), rel);
-            if (!QFileInfo::exists(objPath)) {
-                queueFile(QUrl(QStringLiteral("https://resources.download.minecraft.net/%1").arg(rel)), objPath, hash);
-            }
         }
-    };
-
-    if (!QFileInfo::exists(assetIndexPath) || (!assetIndexSha1.isEmpty() && sha1FileHex(assetIndexPath) != assetIndexSha1)) {
-        if (!hasValidOwnerSession()) {
-            emitFailed(tr("Downloading Minecraft %1 assets requires signing in with a Microsoft account that owns Minecraft: Java Edition.").arg(mcVersion));
-            return;
-        }
-        // Download asset index first, then re-enter ensureLibrariesAndAssets()
-        FS::ensureFilePathExists(assetIndexPath);
-        auto idxReq = Net::Request::makeFile(QUrl(assetIndexUrl), assetIndexPath, Net::Request::Option::MakeEternal | Net::Request::Option::AutoRetry);
-        if (!assetIndexSha1.isEmpty()) {
-            idxReq->addValidator(new Net::ChecksumValidator(QCryptographicHash::Sha1, assetIndexSha1));
-        }
-        auto idxJob = makeShared<NetJob>(tr("Download Minecraft %1 asset index").arg(mcVersion), APPLICATION->network());
-        idxJob->addNetAction(idxReq);
-        idxJob->setAskRetry(false);
-        m_activeJob = idxJob;
-
-        connect(idxJob.get(), &Task::succeeded, this, [this]() {
-            m_activeJob.reset();
-            if (!m_aborted) {
-                ensureLibrariesAndAssets();
-            } else {
-                emitAborted();
-            }
-        });
-        connect(idxJob.get(), &Task::failed, this, [this](QString reason) {
-            m_activeJob.reset();
-            emitFailed(tr("Failed to download Minecraft asset index: %1").arg(reason));
-        });
-        idxJob->start();
-        return;
     }
-
-    queueAssetObjects();
 
     if (downloadCount == 0) {
         ensureJavaRuntime();
@@ -604,11 +617,14 @@ void HorizonPrepareStep::downloadJavaRuntime()
         const QString targetDir = FS::PathCombine(javaCacheDir, QStringLiteral("jre-%1").arg(requiredMajor));
         FS::deletePath(targetDir);
         FS::ensureFolderPathExists(targetDir);
+        const QString canonicalTargetDir = QFileInfo(targetDir).canonicalFilePath().isEmpty()
+                                               ? targetDir
+                                               : QFileInfo(targetDir).canonicalFilePath();
 
         setStatus(tr("Extracting Java %1 runtime...").arg(requiredMajor));
         m_extractWatcher = new QFutureWatcher<Result<QStringList>>(this);
         connect(m_extractWatcher, &QFutureWatcher<Result<QStringList>>::finished, this,
-                [this, archivePath, targetDir, requiredMajor]() {
+                [this, archivePath, canonicalTargetDir, requiredMajor]() {
                     const auto result = m_extractWatcher->result();
                     m_extractWatcher->deleteLater();
                     m_extractWatcher = nullptr;
@@ -626,13 +642,14 @@ void HorizonPrepareStep::downloadJavaRuntime()
                     if (m_javaHome.isEmpty()) {
                         emitFailed(tr("Downloaded Java %1 runtime, but could not locate a valid bin/java inside %2.")
                                        .arg(requiredMajor)
-                                       .arg(targetDir));
+                                       .arg(canonicalTargetDir));
                         return;
                     }
                     runHorizonPrepare();
                 });
         m_extractWatcher->setFuture(QtConcurrent::run(QThreadPool::globalInstance(),
-                                                      QOverload<QString, QString>::of(MMCZip::extractDir), archivePath, targetDir));
+                                                      QOverload<QString, QString>::of(MMCZip::extractDir), archivePath,
+                                                      canonicalTargetDir));
     });
     connect(job.get(), &Task::failed, this, [this, archivePath, requiredMajor](QString reason) {
         m_activeJob.reset();

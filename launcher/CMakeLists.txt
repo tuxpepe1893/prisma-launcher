@@ -920,6 +920,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/instance/InstanceSettingsPage.h
     ui/pages/instance/HorizonInstancePage.cpp
     ui/pages/instance/HorizonInstancePage.h
+    ui/pages/instance/HorizonModsPage.cpp
+    ui/pages/instance/HorizonModsPage.h
     ui/pages/instance/ScreenshotsPage.cpp
     ui/pages/instance/ScreenshotsPage.h
     ui/pages/instance/OtherLogsPage.cpp

@@ -54,20 +54,20 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
 {
     m_ui->setupUi(this);
 
-    if (m_instance == nullptr) {
-        m_ui->settingsTabs->removeTab(1);
+    // Horizon runs natively in Rust; remove Java/JVM settings tab and Java-only sections
+    m_ui->settingsTabs->removeTab(1);
+    m_ui->loaderGroup->hide();
+    m_ui->nativeWorkaroundsGroupBox->hide();
+    m_ui->legacySettingsGroupBox->hide();
 
+    if (m_instance == nullptr) {
         m_ui->openGlobalSettingsButton->setVisible(false);
         m_ui->instanceAccountGroupBox->hide();
         m_ui->serverJoinGroupBox->hide();
         m_ui->globalDataPacksGroupBox->hide();
-        m_ui->loaderGroup->hide();
         m_ui->countGameTime->hide();
         m_ui->latestMCVersionGroupBox->hide();
     } else {
-        m_javaSettings = new JavaSettingsWidget(m_instance, this);
-        m_ui->javaScrollArea->setWidget(m_javaSettings);
-
         m_ui->showGameTime->setText(tr("Show time &playing this instance"));
         m_ui->recordGameTime->setText(tr("&Record time playing this instance"));
         m_ui->showGlobalGameTime->hide();
@@ -79,10 +79,8 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
 
         m_ui->consoleSettingsBox->setCheckable(true);
         m_ui->windowSizeGroupBox->setCheckable(true);
-        m_ui->nativeWorkaroundsGroupBox->setCheckable(true);
         m_ui->perfomanceGroupBox->setCheckable(true);
         m_ui->gameTimeGroupBox->setCheckable(true);
-        m_ui->legacySettingsGroupBox->setCheckable(true);
 
         m_quickPlaySingleplayer = m_instance->traits().contains("feature:is_quick_play_singleplayer");
         if (m_quickPlaySingleplayer) {
