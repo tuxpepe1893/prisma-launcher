@@ -1,463 +1,183 @@
+# Legal Notices, Licensing & Attribution
+
+## Important Disclaimers
+
+**NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
+
+- **Minecraft** is a trademark of Mojang Synergies AB / Microsoft Corporation. Prisma Launcher does not distribute copyrighted Minecraft assets, binaries, or game files; users must own a valid license for Minecraft: Java Edition and authenticate with their Microsoft account to prepare and launch Horizon.
+- **Horizon** (`horizon-rust/horizon`, `https://playhorizon.dev/`) is an independent open-source ecosystem developed by its own maintainers and downloaded separately at runtime.
+- **Java** and **OpenJDK** are trademarks of Oracle and/or its affiliates.
+
+Full license texts for the licenses referenced below are provided in the [`LICENSES/`](LICENSES/) directory alongside [`LICENSE`](LICENSE) (GNU GPL v3.0).
+
+---
+
 ## Prisma Launcher
 
-     Prisma Launcher - Horizon-native Minecraft Launcher
-     Copyright (C) 2026 Prisma Launcher Contributors
+    Copyright (C) 2026 Prisma Launcher Contributors
+    Modified 2026 by Prisma Launcher Contributors from upstream Prism Launcher.
 
-     This program is a modified fork of Prism Launcher (itself a fork of PolyMC
-     and MultiMC), modified in 2026 to target the Horizon ecosystem and rebranded
-     as Prisma Launcher in compliance with GNU GPL v3 Section 5(a).
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, version 3.
 
-     This program is free software: you can redistribute it and/or modify
-     it under the terms of the GNU General Public License as published by
-     the Free Software Foundation, version 3.
-
-     This program is distributed in the hope that it will be useful,
-     but WITHOUT ANY WARRANTY; without even the implied warranty of
-     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     GNU General Public License for more details.
-
-     You should have received a copy of the GNU General Public License
-     along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-## Prism Launcher
-
-     Prism Launcher - Minecraft Launcher
-     Copyright (C) 2022-2026 Prism Launcher Contributors
-
-     This program is free software: you can redistribute it and/or modify
-     it under the terms of the GNU General Public License as published by
-     the Free Software Foundation, version 3.
-
-     This program is distributed in the hope that it will be useful,
-     but WITHOUT ANY WARRANTY; without even the implied warranty of
-     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     GNU General Public License for more details.
-
-     You should have received a copy of the GNU General Public License
-     along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-    This file incorporates work covered by the following copyright and
-    permission notice:
-
-         Copyright 2013-2021 MultiMC Contributors
-
-         Licensed under the Apache License, Version 2.0 (the "License");
-         you may not use this file except in compliance with the License.
-         You may obtain a copy of the License at
-
-             http://www.apache.org/licenses/LICENSE-2.0
-
-         Unless required by applicable law or agreed to in writing, software
-         distributed under the License is distributed on an "AS IS" BASIS,
-         WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-         See the License for the specific language governing permissions and
-         limitations under the License.
-
-## PolyMC
-
-     PolyMC - Minecraft Launcher
-     Copyright (C) 2021-2022 PolyMC Contributors
-
-     This program is free software: you can redistribute it and/or modify
-     it under the terms of the GNU General Public License as published by
-     the Free Software Foundation, version 3.
-
-     This program is distributed in the hope that it will be useful,
-     but WITHOUT ANY WARRANTY; without even the implied warranty of
-     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     GNU General Public License for more details.
-
-     You should have received a copy of the GNU General Public License
-     along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-    This file incorporates work covered by the following copyright and
-    permission notice:
-
-         Copyright 2013-2021 MultiMC Contributors
-
-         Licensed under the Apache License, Version 2.0 (the "License");
-         you may not use this file except in compliance with the License.
-         You may obtain a copy of the License at
-
-             http://www.apache.org/licenses/LICENSE-2.0
-
-         Unless required by applicable law or agreed to in writing, software
-         distributed under the License is distributed on an "AS IS" BASIS,
-         WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-         See the License for the specific language governing permissions and
-         limitations under the License.
-
-## MinGW-w64 runtime (Windows)
-
-    Copyright (c) 2009, 2010, 2011, 2012, 2013 by the mingw-w64 project
-
-    This license has been certified as open source. It has also been designated
-    as GPL compatible by the Free Software Foundation (FSF).
-
-    Redistribution and use in source and binary forms, with or without
-    modification, are permitted provided that the following conditions are met:
-
-    1. Redistributions in source code must retain the accompanying copyright
-      notice, this list of conditions, and the following disclaimer.
-    2. Redistributions in binary form must reproduce the accompanying
-      copyright notice, this list of conditions, and the following disclaimer
-      in the documentation and/or other materials provided with the
-      distribution.
-    3. Names of the copyright holders must not be used to endorse or promote
-      products derived from this software without prior written permission
-      from the copyright holders.
-    4. The right to distribute this software or to use it for any purpose does
-      not give you the right to use Servicemarks (sm) or Trademarks (tm) of
-      the copyright holders.  Use of them is covered by separate agreement
-      with the copyright holders.
-    5. If any files are modified, you must cause the modified files to carry
-      prominent notices stating that you changed the files and the date of
-      any change.
-
-    Disclaimer
-
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS ``AS IS'' AND ANY EXPRESSED
-    OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
-    OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
-    EVENT SHALL THE COPYRIGHT HOLDERS BE LIABLE FOR ANY DIRECT, INDIRECT,
-    INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-    LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA,
-    OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
-    LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
-    NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
-    EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
-
-    Information on third party licenses used in MinGW-w64 can be found in its COPYING.MinGW-w64-runtime.txt.
-
-## Qt 6
-
-    Copyright (C) 2022 The Qt Company Ltd and other contributors.
-    Contact: https://www.qt.io/licensing
-
-    Licensed under LGPL v3
-
-## libnbt++
-
-    libnbt++ - A library for the Minecraft Named Binary Tag format.
-    Copyright (C) 2013, 2015  ljfa-ag
-
-    libnbt++ is free software: you can redistribute it and/or modify
-    it under the terms of the GNU Lesser General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
-
-    libnbt++ is distributed in the hope that it will be useful,
+    This program is distributed in the hope that it will be useful,
     but WITHOUT ANY WARRANTY; without even the implied warranty of
     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU Lesser General Public License for more details.
+    GNU General Public License for more details.
 
-    You should have received a copy of the GNU Lesser General Public License
-    along with libnbt++.  If not, see <http://www.gnu.org/licenses/>.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-## rainbow (KGuiAddons)
+---
 
-    Copyright (C) 2007 Matthew Woehlke <mw_triad@users.sourceforge.net>
-    Copyright (C) 2007 Olaf Schmidt <ojschmidt@kde.org>
-    Copyright (C) 2007 Thomas Zander <zander@kde.org>
-    Copyright (C) 2007 Zack Rusin <zack@kde.org>
-    Copyright (C) 2015 Petr Mrazek <peterix@gmail.com>
-
-    This library is free software; you can redistribute it and/or
-    modify it under the terms of the GNU Library General Public
-    License as published by the Free Software Foundation; either
-    version 2 of the License, or (at your option) any later version.
-
-    This library is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-    Library General Public License for more details.
-
-    You should have received a copy of the GNU Library General Public License
-    along with this library; see the file COPYING.LIB.  If not, write to
-    the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor,
-    Boston, MA 02110-1301, USA.
+## Upstream Fork Lineage
 
-## cmark
+### Prism Launcher
 
-    Copyright (c) 2014, John MacFarlane
+    Copyright (C) 2022-2026 Prism Launcher Contributors
+    Licensed under the GNU General Public License, version 3 (GPL-3.0-only).
+    Incorporates work from PolyMC (GPL-3.0-only) and MultiMC (Apache-2.0):
 
-    All rights reserved.
-
-    Redistribution and use in source and binary forms, with or without
-    modification, are permitted provided that the following conditions are met:
+        Copyright 2013-2021 MultiMC Contributors
 
-        * Redistributions of source code must retain the above copyright
-        notice, this list of conditions and the following disclaimer.
+        Licensed under the Apache License, Version 2.0 (the "License");
+        you may not use this file except in compliance with the License.
+        You may obtain a copy of the License at
 
-        * Redistributions in binary form must reproduce the above
-        copyright notice, this list of conditions and the following
-        disclaimer in the documentation and/or other materials provided
-        with the distribution.
+            http://www.apache.org/licenses/LICENSE-2.0
 
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
-    "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
-    LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
-    A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
-    OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
-    SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
-    LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
-    DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
-    THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
-    (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
-    OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+        Unless required by applicable law or agreed to in writing, software
+        distributed under the License is distributed on an "AS IS" BASIS,
+        WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+        See the License for the specific language governing permissions and
+        limitations under the License.
 
-## Batch icon set
+### PolyMC
 
-    You are free to use Batch (the "icon set") or any part thereof (the "icons")
-    in any personal, open-source or commercial work without obligation of payment
-    (monetary or otherwise) or attribution. Do not sell the icon set, host
-    the icon set or rent the icon set (either in existing or modified form).
+    Copyright (C) 2021-2022 PolyMC Contributors
+    Licensed under the GNU General Public License, version 3 (GPL-3.0-only).
 
-    While attribution is optional, it is always appreciated.
+### MultiMC
 
-    Intellectual property rights are not transferred with the download of the icons.
+    Copyright (C) 2012-2021 MultiMC Contributors
+    Licensed under the Apache License, Version 2.0 (Apache-2.0).
 
-    EXCEPT TO THE EXTENT REQUIRED BY APPLICABLE LAW, IN NO EVENT WILL ADAM WHITCROFT
-    BE LIABLE TO YOU ON ANY LEGAL THEORY FOR ANY SPECIAL, INCIDENTAL, CONSEQUENTIAL,
-    PUNITIVE OR EXEMPLARY DAMAGES ARISING OUT OF THE USE OF THE ICONS,
-    EVEN IF LICENSOR HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH DAMAGES.
+---
 
-## Material Design Icons
+## Clean-Room Prisma Launcher Branding & Icons
 
-    Copyright (c) 2014, Austin Andrews (http://materialdesignicons.com/),
-    with Reserved Font Name Material Design Icons.
-    Copyright (c) 2014, Google (http://www.google.com/design/)
-    uses the license at https://github.com/google/material-design-icons/blob/master/LICENSE
+Original Prisma Launcher application icons, prism emblems, and clean-room instance/runtime icons (`program_info/`, `launcher/resources/multimc/`, `launcher/resources/breeze_light/`, `launcher/resources/breeze_dark/`) are licensed under **GPL-3.0-only** (`LICENSES/GPL-3.0-only.txt`). See [`program_info/LICENSE`](program_info/LICENSE).
 
-    This Font Software is licensed under the SIL Open Font License, Version 1.1.
-    This license is copied below, and is also available with a FAQ at:
-    http://scripts.sil.org/OFL
+---
 
-## launcher (`libraries/launcher`)
+## Bundled & Linked Third-Party Components
 
-     PolyMC - Minecraft Launcher
-     Copyright (C) 2021-2022 PolyMC Contributors
+### Qt 6 (QtBase, QtSvg, QtNetworkAuth, QtImageFormats)
 
-     This program is free software: you can redistribute it and/or modify
-     it under the terms of the GNU General Public License as published by
-     the Free Software Foundation, version 3.
+    Copyright (C) The Qt Company Ltd. and other contributors.
+    Contact: https://www.qt.io/licensing
 
-     This program is distributed in the hope that it will be useful,
-     but WITHOUT ANY WARRANTY; without even the implied warranty of
-     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-     GNU General Public License for more details.
+    Licensed under GNU LGPL v3 / GPL v3 (with BSD-3-Clause components).
+    See LICENSES/LGPL-3.0-or-later.txt and LICENSES/BSD-3-Clause.txt.
 
-     Linking this library statically or dynamically with other modules is
-     making a combined work based on this library. Thus, the terms and
-     conditions of the GNU General Public License cover the whole
-     combination.
-
-     As a special exception, the copyright holders of this library give
-     you permission to link this library with independent modules to
-     produce an executable, regardless of the license terms of these
-     independent modules, and to copy and distribute the resulting
-     executable under terms of your choice, provided that you also meet,
-     for each linked independent module, the terms and conditions of the
-     license of that module. An independent module is a module which is
-     not derived from or based on this library. If you modify this
-     library, you may extend this exception to your version of the
-     library, but you are not obliged to do so. If you do not wish to do
-     so, delete this exception statement from your version.
-
-     You should have received a copy of the GNU General Public License
-     along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-    This file incorporates work covered by the following copyright and
-    permission notice:
-
-         Copyright 2013-2021 MultiMC Contributors
-
-         Licensed under the Apache License, Version 2.0 (the "License");
-         you may not use this file except in compliance with the License.
-         You may obtain a copy of the License at
-
-             http://www.apache.org/licenses/LICENSE-2.0
-
-         Unless required by applicable law or agreed to in writing, software
-         distributed under the License is distributed on an "AS IS" BASIS,
-         WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-         See the License for the specific language governing permissions and
-         limitations under the License.
-
-## lionshead
-
-    Code has been taken from https://github.com/natefoo/lionshead and loosely
-    translated to C++ laced with Qt.
-
-    MIT License
-
-    Copyright (c) 2017 Nate Coraor
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE.
-
-## tomlplusplus
-
-    MIT License
-
-    Copyright (c) Mark Gillard <mark.gillard@outlook.com.au>
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-    documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
-    rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-    permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all copies or substantial portions of the
-    Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
-    WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-    COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
-    OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-## Gamemode
-
-    Copyright (c) 2017-2022, Feral Interactive
-    All rights reserved.
-
-    Redistribution and use in source and binary forms, with or without
-    modification, are permitted provided that the following conditions are met:
-
-    * Redistributions of source code must retain the above copyright notice,
-    this list of conditions and the following disclaimer.
-    * Redistributions in binary form must reproduce the above copyright
-    notice, this list of conditions and the following disclaimer in the
-    documentation and/or other materials provided with the distribution.
-    * Neither the name of Feral Interactive nor the names of its contributors
-    may be used to endorse or promote products derived from this software
-    without specific prior written permission.
-
-    THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-    AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-    IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-    ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
-    LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-    CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-    SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-    INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-    CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-    ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-    POSSIBILITY OF SUCH DAMAGE.
-
-## Breeze icons
-
-    Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and others
-
-    This library is free software; you can redistribute it and/or
-    modify it under the terms of the GNU Lesser General Public
-    License as published by the Free Software Foundation; either
-    version 3 of the License, or (at your option) any later version.
-
-    This library is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-    Lesser General Public License for more details.
-
-    You should have received a copy of the GNU Lesser General Public
-    License along with this library. If not, see <http://www.gnu.org/licenses/>.
-
-## Oxygen Icons
-
-    The Oxygen Icon Theme
-        Copyright (C) 2007 Nuno Pinheiro <nuno@oxygen-icons.org>
-        Copyright (C) 2007 David Vignoni <david@icon-king.com>
-        Copyright (C) 2007 David Miller <miller@oxygen-icons.org>
-        Copyright (C) 2007 Johann Ollivier Lapeyre <johann@oxygen-icons.org>
-        Copyright (C) 2007 Kenneth Wimer <kwwii@bootsplash.org>
-        Copyright (C) 2007 Riccardo Iaconelli <riccardo@oxygen-icons.org>
-
-    and others
-
-    This library is free software; you can redistribute it and/or
-    modify it under the terms of the GNU Lesser General Public
-    License as published by the Free Software Foundation; either
-    version 3 of the License, or (at your option) any later version.
-
-    This library is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-    Lesser General Public License for more details.
-
-    You should have received a copy of the GNU Lesser General Public
-    License along with this library. If not, see <http://www.gnu.org/licenses/>.
-
-## libqrencode (`fukuchi/libqrencode`)
-
-    Copyright (C) 2020 libqrencode Authors
-
-    This library is free software; you can redistribute it and/or
-    modify it under the terms of the GNU Lesser General Public
-    License as published by the Free Software Foundation; either
-    version 2.1 of the License, or (at your option) any later version.
-
-    This library is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-    Lesser General Public License for more details.
-
-    You should have received a copy of the GNU Lesser General Public
-    License along with this library; if not, write to the Free Software
-    Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
-
-## vcpkg (`cmake/vcpkg-ports`)
-
-    MIT License
-    
-    Copyright (c) Microsoft Corporation
-    
-    Permission is hereby granted, free of charge, to any person obtaining a copy of this
-    software and associated documentation files (the "Software"), to deal in the Software
-    without restriction, including without limitation the rights to use, copy, modify,
-    merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
-    permit persons to whom the Software is furnished to do so, subject to the following
-    conditions:
-    
-    The above copyright notice and this permission notice shall be included in all copies
-    or substantial portions of the Software.
-    
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED,
-    INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A
-    PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
-    HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
-    CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
-    OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-## Qt SingleApplication / LocalPeer (`libraries/LocalPeer`)
-
-    Copyright (C) 2013 Digia Plc and/or its subsidiary(-ies).
-    Licensed under the BSD-3-Clause License. See `libraries/LocalPeer/src/LocalPeer.cpp`.
-
-## qdcss (`libraries/qdcss`)
-
-    Translated from NilLoader. Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
-    See `libraries/qdcss/LICENSE`.
-
-## MurmurHash2 (`libraries/murmur2`)
-
-    MurmurHash2 was written by Austin Appleby and is placed in the public domain.
-    See `libraries/murmur2/src/MurmurHash2.cpp`.
-
-## Qt Shaders (`launcher/resources/shaders`)
+### Qt Shaders (`launcher/resources/shaders/vshader_skin_background.glsl`)
 
     Copyright (C) 2024 The Qt Company Ltd.
-    SPDX-License-Identifier: LicenseRef-Qt-Commercial OR BSD-3-Clause
+    Licensed under BSD-3-Clause. See LICENSES/BSD-3-Clause.txt.
+
+### Qt SingleApplication / LocalPeer (`libraries/LocalPeer`)
+
+    Copyright (C) 2013 Digia Plc and/or its subsidiary(-ies).
+    Modified in 2026 by Prisma Launcher Contributors.
+    Licensed under BSD-3-Clause. See LICENSES/BSD-3-Clause.txt.
+
+### Breeze Icons (`launcher/resources/breeze_light`, `launcher/resources/breeze_dark`, `launcher/resources/multimc`)
+
+    Copyright (C) 2014 Uri Herrera <uri_herrera@nitrux.in> and KDE Contributors.
+    Licensed under GNU LGPL v3 or later (`LGPL-3.0-or-later`).
+    See LICENSES/LGPL-3.0-or-later.txt.
+
+### Oxygen & Crystal Clear Icons (`launcher/resources/multimc`)
+
+    Copyright (C) 2007 Nuno Pinheiro, David Vignoni, David Miller, Johann Ollivier Lapeyre,
+    Kenneth Wimer, Riccardo Iaconelli (Oxygen Icons); Everaldo Coelho (Crystal Clear).
+    Licensed under GNU LGPL v2.1 or later (`LGPL-2.1-or-later`) / GNU LGPL v3 or later (`LGPL-3.0-or-later`).
+    See LICENSES/LGPL-2.1-or-later.txt and LICENSES/LGPL-3.0-or-later.txt.
+
+### libnbt++ (`libraries/libnbtplusplus`)
+
+    Copyright (C) 2013, 2015 ljfa-ag
+    Modified by MultiMC Contributors, Prism Launcher Contributors, and Prisma Launcher Contributors (2026).
+    Licensed under GNU LGPL v3 or later (`LGPL-3.0-or-later`).
+    See libraries/libnbtplusplus/COPYING.LESSER and LICENSES/LGPL-3.0-or-later.txt.
+
+### rainbow / KGuiAddons (`libraries/rainbow`)
+
+    Copyright (C) 2007 Matthew Woehlke, Olaf Schmidt, Thomas Zander, Zack Rusin
+    Copyright (C) 2015 Petr Mrazek <peterix@gmail.com>
+    Licensed under GNU Library/Lesser General Public License v2 or later (`LGPL-2.0-or-later`).
+    See LICENSES/LGPL-2.0-or-later.txt.
+
+### qdcss (`libraries/qdcss`)
+
+    Copyright (C) 2023 kumquat-ir (translated from NilLoader)
+    Licensed under GNU LGPL v3 only (`LGPL-3.0-only`).
+    See libraries/qdcss/LICENSE and LICENSES/LGPL-3.0-or-later.txt.
+
+### javacheck (`libraries/javacheck`)
+
+    Copyright (C) 2013-2021 MultiMC Contributors
+    Licensed under Apache-2.0 / GPL-3.0-only.
+    See LICENSES/Apache-2.0.txt and LICENSES/GPL-3.0-only.txt.
+
+### MurmurHash2 (`libraries/murmur2`)
+
+    MurmurHash2 by Austin Appleby, placed in the public domain.
+
+### cmark
+
+    Copyright (c) 2014 John MacFarlane; Houdini portions Copyright (C) 2012 Vicent Martí.
+    Licensed under BSD-2-Clause. See LICENSES/BSD-2-Clause.txt.
+
+### toml++ (`tomlplusplus`)
+
+    Copyright (c) Mark Gillard <mark.gillard@outlook.com.au>
+    Licensed under MIT License. See LICENSES/MIT.txt.
+
+### libarchive & Compression Codecs (zlib, bzip2, xz/liblzma, zstd, lz4)
+
+    Copyright (c) 2003-2018 Tim Kientzle and libarchive contributors.
+    Bundled in macOS release packages along with system/Homebrew compression codecs:
+    - libarchive & zstd & lz4: BSD-2-Clause / BSD-3-Clause / GPL-2.0 (zstd dual BSD/GPLv2; selected under BSD)
+    - zlib: Zlib License (see LICENSES/Zlib.txt)
+    - xz / liblzma: 0BSD / Public Domain & LGPL-2.1+
+    - bzip2: bzip2/BSD-style permissive license
+
+### libqrencode
+
+    Copyright (C) 2006-2020 Kentaro Fukuchi and libqrencode Authors.
+    Licensed under GNU LGPL v2.1 or later (`LGPL-2.1-or-later`). See LICENSES/LGPL-2.1-or-later.txt.
+
+### Gamemode (`gamemode_client.h`, Linux)
+
+    Copyright (c) 2017-2022 Feral Interactive
+    Licensed under BSD-3-Clause. See LICENSES/BSD-3-Clause.txt.
+
+### Sparkle (macOS Auto-Updater, Optional)
+
+    Copyright (c) 2006 Andy Matuschak and Sparkle contributors.
+    Licensed under MIT License. See LICENSES/MIT.txt.
+
+### Extra CMake Modules (ECM) & `GetGitRevisionDescription.cmake`
+
+    - KDE Extra CMake Modules: BSD-3-Clause (LICENSES/BSD-3-Clause.txt)
+    - GetGitRevisionDescription.cmake: Copyright 2009-2020 Iowa State University & Ryan Pavlik, Boost Software License 1.0 (LICENSES/BSL-1.0.txt)
+
+### Build & Packaging Helpers
+
+- `tools/ninjatracing.py`: Copyright 2018 Nico Weber, Apache-2.0 (`LICENSES/Apache-2.0.txt`).
+- `cmake/vcpkg-ports/` (`vcpkg`): Copyright (c) Microsoft Corporation, MIT License (`LICENSES/MIT.txt`).
+- **MinGW-w64 runtime** (Windows cross/MinGW builds): Copyright (c) 2009-2013 by the mingw-w64 project, Zope Public License / permissive BSD-style notices.
+- **C++/WinRT (`cppwinrt`)** (Windows builds): Copyright (c) Microsoft Corporation, MIT License (`LICENSES/MIT.txt`).
+- **External Horizon Runtime** (`horizon-rust/horizon`): Downloaded separately at runtime when launching instances; upstream licensed under Apache-2.0 / MIT.

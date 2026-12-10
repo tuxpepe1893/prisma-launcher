@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=@Launcher_DisplayName@
+Comment=Independent open-source launcher for the Horizon ecosystem
+Type=Application
+Terminal=false
+Exec=@Launcher_APP_BINARY_NAME@ %U
+StartupNotify=true
+Icon=@Launcher_AppID@
+Categories=Game;ActionGame;AdventureGame;Simulation;
+Keywords=game;horizon;launcher;
+StartupWMClass=@Launcher_CommonName@
+MimeType=x-scheme-handler/@Launcher_APP_BINARY_NAME@;

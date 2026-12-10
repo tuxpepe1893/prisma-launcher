@@ -10,8 +10,8 @@ endif()
 
 set(Launcher_CommonName "PrismaLauncher")
 set(Launcher_DisplayName "Prisma Launcher")
-set(Launcher_AppID "org.prismalauncher.PrismaLauncher")
-set(Launcher_Domain "prismalauncher.app")
+set(Launcher_AppID "io.github.tuxpepe1893.PrismaLauncher")
+set(Launcher_Domain "tuxpepe1893.github.io")
 set(Launcher_Git "https://github.com/tuxpepe1893/prisma-launcher")
 
 set(Launcher_Name "${Launcher_CommonName}" PARENT_SCOPE)
@@ -40,7 +40,7 @@ set(Launcher_Branding_ICO "program_info/${Launcher_APP_BINARY_NAME}.ico")
 set(Launcher_Branding_ICO "${Launcher_Branding_ICO}" PARENT_SCOPE)
 set(Launcher_Branding_WindowsRC "program_info/${Launcher_APP_BINARY_NAME}.rc" PARENT_SCOPE)
 set(Launcher_Branding_LogoQRC "program_info/${Launcher_APP_BINARY_NAME}.qrc" PARENT_SCOPE)
-set(Launcher_Authors "Prisma Launcher, Prism Launcher & MultiMC Contributors")
+set(Launcher_Authors "Prisma Launcher Contributors (forked from Prism Launcher, PolyMC & MultiMC)")
 
 set(Launcher_Portable_File "program_info/portable.txt" PARENT_SCOPE)
 

@@ -1,0 +1,23 @@
+  <log4j:Event logger="org.example.loader.Init" timestamp="1770000010000" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Loading synthetic workspace config]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.loader.Scan" timestamp="1770000011000" level="DEBUG" thread="main">
+    <log4j:Message><![CDATA[Scanning synthetic modules]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.loader.Compat" timestamp="1770000012000" level="WARN" thread="Worker-0">
+    <log4j:Message><![CDATA[Deprecated metadata field ignored]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.loader.Config" timestamp="1770000013000" level="ERROR" thread="main">
+    <log4j:Message><![CDATA[Failed to read optional override
+	at org.example.loader.Config.load(Config.java:42)
+	Caused by: synthetic EOF]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.resources.Pack" timestamp="1770000014000" level="INFO" thread="Worker-1">
+    <log4j:Message><![CDATA[Loaded 4 synthetic packs]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.gfx.Atlas" timestamp="1770000015000" level="TRACE" thread="Render thread">
+    <log4j:Message><![CDATA[Stitch completed in 12 ms]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.loader.Init" timestamp="1770000016000" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Initialization finished]]></log4j:Message>
+  </log4j:Event>

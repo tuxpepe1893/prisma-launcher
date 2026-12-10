@@ -48,6 +48,12 @@ jobs:
             ninja \
             openjdk@17
 
+      - name: Run Legal & Cask Audits
+        run: |
+          python3 scripts/legal_audit.py
+          ruby -c Casks/prisma-launcher.rb
+          python3 scripts/validate_cask.py --syntax-only
+
       - name: Configure CMake
         run: |
           export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
@@ -57,6 +63,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
             -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
             -DJava_JAVA_EXECUTABLE="$JAVA_HOME/bin/java" \
             -DJava_JAVAC_EXECUTABLE="$JAVA_HOME/bin/javac" \
             -DJava_JAR_EXECUTABLE="$JAVA_HOME/bin/jar"

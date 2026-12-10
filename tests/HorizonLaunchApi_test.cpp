@@ -1,3 +1,21 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Prisma Launcher - Fork of Prism Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -283,6 +301,55 @@ class HorizonLaunchApiTest : public QObject {
         QVERIFY2(prepareApi.has_value(), qPrintable(err));
         QCOMPARE(prepareApi->javaMajor, 25);
 #endif
+    }
+
+    void test_authorizeLaunchSession()
+    {
+        Horizon::ClientApiInfo api;
+        api.launchApi = QStringLiteral("0.1.1");
+        api.options = { QStringLiteral("--session-stdin"), QStringLiteral("--developer-single-player") };
+
+        // Null session rejected
+        QVERIFY(!Horizon::authorizeLaunchSession(nullptr, false, api).allowed);
+
+        // Online MSA session allowed with --session-stdin
+        auto msaSession = std::make_shared<AuthSession>();
+        msaSession->launchMode = LaunchMode::Normal;
+        msaSession->user_type = QStringLiteral("msa");
+        msaSession->access_token = QStringLiteral("token");
+        const auto msaRes = Horizon::authorizeLaunchSession(msaSession, true, api);
+        QVERIFY(msaRes.allowed);
+        QVERIFY(msaRes.useOnlineSessionStdin);
+        QVERIFY(!msaRes.useOfflineSinglePlayer);
+
+        // MSA session missing token rejected
+        auto missingToken = std::make_shared<AuthSession>();
+        missingToken->launchMode = LaunchMode::Normal;
+        missingToken->user_type = QStringLiteral("msa");
+        QVERIFY(!Horizon::authorizeLaunchSession(missingToken, true, api).allowed);
+
+        // Demo mode rejected even if verified account exists
+        auto demoSession = std::make_shared<AuthSession>();
+        demoSession->MakeDemo(QStringLiteral("Player"), QStringLiteral("00000000000000000000000000000000"));
+        QVERIFY(!Horizon::authorizeLaunchSession(demoSession, true, api).allowed);
+
+        // Offline mode rejected without verified owning account
+        auto offlineSession = std::make_shared<AuthSession>();
+        offlineSession->MakeOffline(QStringLiteral("Player"));
+        offlineSession->launchMode = LaunchMode::Offline;
+        QVERIFY(!Horizon::authorizeLaunchSession(offlineSession, false, api).allowed);
+
+        // Offline mode allowed with verified owning account
+        const auto offlineOk = Horizon::authorizeLaunchSession(offlineSession, true, api);
+        QVERIFY(offlineOk.allowed);
+        QVERIFY(!offlineOk.useOnlineSessionStdin);
+        QVERIFY(offlineOk.useOfflineSinglePlayer);
+
+        // Online MSA rejected if client lacks --session-stdin
+        Horizon::ClientApiInfo noStdinApi;
+        noStdinApi.launchApi = QStringLiteral("0.1.1");
+        noStdinApi.options = { QStringLiteral("--developer-single-player") };
+        QVERIFY(!Horizon::authorizeLaunchSession(msaSession, true, noStdinApi).allowed);
     }
 };
 

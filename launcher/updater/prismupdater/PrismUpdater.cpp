@@ -5,6 +5,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Rachel Powers <508861+Ryex@users.noreply.github.com>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -169,7 +170,7 @@ PrismUpdaterApp::PrismUpdaterApp(int& argc, char** argv) : QApplication(argc, ar
 #endif
     }
 
-    m_updateLogPath = FS::PathCombine(m_dataPath, "logs", "prism_launcher_update.log");
+    m_updateLogPath = FS::PathCombine(m_dataPath, "logs", "prisma_launcher_update.log");
 
     {  // setup logging
         FS::ensureFolderPathExists(FS::PathCombine(m_dataPath, "logs"));
@@ -348,7 +349,7 @@ PrismUpdaterApp::PrismUpdaterApp(int& argc, char** argv) : QApplication(argc, ar
 
     m_allowPreRelease = parser.isSet("pre-release");
 
-    auto markerFilePath = QDir(m_rootPath).absoluteFilePath(".prism_launcher_updater_unpack.marker");
+    auto markerFilePath = QDir(m_rootPath).absoluteFilePath(".prisma_launcher_updater_unpack.marker");
     auto markerFile = QFileInfo(markerFilePath);
     if (markerFile.exists()) {
         auto res = FS::read(markerFilePath);
@@ -586,14 +587,14 @@ void PrismUpdaterApp::moveAndFinishUpdate(const QDir& target)
 
     if (error) {
         logUpdate(tr("There were errors installing the update."));
-        auto failMarker = FS::PathCombine(m_dataPath, ".prism_launcher_update.fail");
+        auto failMarker = FS::PathCombine(m_dataPath, ".prisma_launcher_update.fail");
         FS::copy(m_updateLogPath, failMarker).overwrite(true)();
     } else {
         logUpdate(tr("Update succeed."));
-        auto successMarker = FS::PathCombine(m_dataPath, ".prism_launcher_update.success");
+        auto successMarker = FS::PathCombine(m_dataPath, ".prisma_launcher_update.success");
         FS::copy(m_updateLogPath, successMarker).overwrite(true)();
     }
-    auto updateLockPath = FS::PathCombine(m_dataPath, ".prism_launcher_update.lock");
+    auto updateLockPath = FS::PathCombine(m_dataPath, ".prisma_launcher_update.lock");
     FS::deletePath(updateLockPath);
 
     QProcess proc;
@@ -895,7 +896,7 @@ bool writeLockFile(const QString& path,
 void PrismUpdaterApp::performInstall(const QFileInfo& file)
 {
     qDebug() << "starting install";
-    auto updateLockPath = FS::PathCombine(m_dataPath, ".prism_launcher_update.lock");
+    auto updateLockPath = FS::PathCombine(m_dataPath, ".prisma_launcher_update.lock");
     QFileInfo updateLock(updateLockPath);
     if (updateLock.exists()) {
         auto [timestamp, from, to, target, dataPath] = readLockFile(updateLockPath);
@@ -938,7 +939,7 @@ void PrismUpdaterApp::performInstall(const QFileInfo& file)
     }
     clearUpdateLog();
 
-    auto changelogPath = FS::PathCombine(m_dataPath, ".prism_launcher_update.changelog");
+    auto changelogPath = FS::PathCombine(m_dataPath, ".prisma_launcher_update.changelog");
     if (auto res = FS::write(changelogPath, m_installRelease.body.toUtf8()); !res) {
         logUpdate(tr("Failed to write changelog: %1").arg(res.error()));
     }
@@ -969,7 +970,7 @@ void PrismUpdaterApp::unpackAndInstall(const QFileInfo& archive)
     backupAppDir();
 
     if (auto loc = unpackArchive(archive)) {
-        auto markerFilePath = loc.value().absoluteFilePath(".prism_launcher_updater_unpack.marker");
+        auto markerFilePath = loc.value().absoluteFilePath(".prisma_launcher_updater_unpack.marker");
         if (auto res = FS::write(markerFilePath, m_rootPath.toUtf8()); !res) {
             qFatal("Failed to write unpack marker: %s", res.error().toUtf8().constData());
         }
@@ -1054,7 +1055,7 @@ void PrismUpdaterApp::backupAppDir()
         FS::PathCombine(appDir.absolutePath(),
                         QStringLiteral("backup_") + QString(m_prismVersion).replace(s_replaceRegex, QString("_")) + "-" + m_prismGitCommit);
     FS::ensureFolderPathExists(backupDir);
-    auto backupMarkerPath = FS::PathCombine(m_dataPath, ".prism_launcher_update_backup_path.txt");
+    auto backupMarkerPath = FS::PathCombine(m_dataPath, ".prisma_launcher_update_backup_path.txt");
     if (auto res = FS::write(backupMarkerPath, backupDir.toUtf8()); !res) {
         qFatal("Failed to write backup marker: %s", res.error().toUtf8().constData());
     }
@@ -1110,7 +1111,7 @@ void PrismUpdaterApp::backupAppDir()
 
 std::optional<QDir> PrismUpdaterApp::unpackArchive(const QFileInfo& archive)
 {
-    auto tempExtractPath = FS::PathCombine(m_dataPath, "prism_launcher_update_release");
+    auto tempExtractPath = FS::PathCombine(m_dataPath, "prisma_launcher_update_release");
     FS::ensureFolderPathExists(tempExtractPath);
     auto tmpExtractDir = QDir(tempExtractPath);
 

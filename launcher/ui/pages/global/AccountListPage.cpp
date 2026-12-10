@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
  *  Copyright (c) 2022 Jamie Mansfield <jmansfield@cadixdev.org>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -53,9 +54,6 @@
 AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new Ui::AccountListPage)
 {
     ui->setupUi(this);
-    ui->listView->setEmptyString(
-        tr("Welcome!\n"
-           "If you're new here, you can select the \"Add Microsoft\" button to link your Microsoft account."));
     ui->listView->setEmptyMode(VersionListView::String);
     ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -80,14 +78,10 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     connect(m_accounts, &AccountList::listChanged, this, &AccountListPage::listChanged);
     connect(m_accounts, &AccountList::listActivityChanged, this, &AccountListPage::listChanged);
     connect(m_accounts, &AccountList::defaultAccountChanged, this, &AccountListPage::listChanged);
+    connect(APPLICATION, &Application::globalSettingsApplied, this, &AccountListPage::updateMsaCapability);
 
     updateButtonStates();
-
-    // Xbox authentication won't work without a client identifier, so disable the button if it is missing
-    if (~APPLICATION->capabilities() & Application::SupportsMSA) {
-        ui->actionAddMicrosoft->setVisible(false);
-        ui->actionAddMicrosoft->setToolTip(tr("No Microsoft Authentication client ID was set."));
-    }
+    updateMsaCapability();
 }
 
 AccountListPage::~AccountListPage()
@@ -95,9 +89,28 @@ AccountListPage::~AccountListPage()
     delete ui;
 }
 
+void AccountListPage::updateMsaCapability()
+{
+    const bool supportsMsa = (APPLICATION->capabilities() & Application::SupportsMSA) != 0;
+    ui->actionAddMicrosoft->setVisible(supportsMsa);
+    if (supportsMsa) {
+        ui->actionAddMicrosoft->setToolTip(tr("Add a Microsoft account owning Minecraft: Java Edition."));
+        ui->listView->setEmptyString(
+            tr("Welcome!\n"
+               "Select \"Add Microsoft\" to sign in with your Microsoft account owning Minecraft: Java Edition."));
+    } else {
+        ui->actionAddMicrosoft->setToolTip(tr("No Microsoft Authentication client ID was set."));
+        ui->listView->setEmptyString(
+            tr("Microsoft Authentication requires a Microsoft / Azure OAuth Client ID.\n"
+               "Open Settings -> APIs -> Microsoft Authentication to set your Client ID "
+               "(or build with -DLauncher_MSA_CLIENT_ID=<uuid>)."));
+    }
+}
+
 void AccountListPage::retranslate()
 {
     ui->retranslateUi(this);
+    updateMsaCapability();
 }
 
 void AccountListPage::ShowContextMenu(const QPoint& pos)

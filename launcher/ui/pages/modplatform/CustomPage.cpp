@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (c) 2022 Jamie Mansfield <jmansfield@cadixdev.org>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -36,6 +37,7 @@
 #include "CustomPage.h"
 #include "ui_CustomPage.h"
 
+#include <QLabel>
 #include <QRadioButton>
 #include <QTabBar>
 #include <QtAssert>
@@ -43,22 +45,41 @@
 
 #include "Application.h"
 #include "Filter.h"
-#include "meta/Index.h"
+#include "horizon/HorizonConfig.h"
 #include "minecraft/ModLoaderType.h"
 #include "minecraft/VanillaInstanceCreationTask.h"
 #include "ui/dialogs/NewInstanceDialog.h"
 
+namespace {
+class HorizonGameVersion final : public BaseVersion {
+   public:
+    QString descriptor() const override { return QString::fromLatin1(Horizon::DEFAULT_MC_VERSION); }
+    QString name() const override { return QStringLiteral("Horizon %1").arg(QString::fromLatin1(Horizon::DEFAULT_MC_VERSION)); }
+    QString typeString() const override { return QObject::tr("Release"); }
+};
+}  // namespace
+
 CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(parent), m_dialog(dialog), m_ui(new Ui::CustomPage)
 {
     m_ui->setupUi(this);
-    connect(m_ui->versionList, &VersionSelectWidget::selectedVersionChanged, this, &CustomPage::setSelectedVersion);
-    filterChanged();
-    connect(m_ui->alphaFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
-    connect(m_ui->betaFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
-    connect(m_ui->snapshotFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
-    connect(m_ui->releaseFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
-    connect(m_ui->experimentsFilter, &QCheckBox::checkStateChanged, this, &CustomPage::filterChanged);
-    connect(m_ui->refreshBtn, &QPushButton::clicked, this, &CustomPage::refresh);
+
+    auto* horizonInfoLabel = new QLabel(
+        tr("Create a new Horizon %1 instance.\n\n"
+           "Horizon uses the native Rust client/server runtime and does not require downloading legacy version metadata from external "
+           "metadata servers. Required game files are verified and prepared when launching with an authorized Microsoft account.")
+            .arg(QString::fromLatin1(Horizon::DEFAULT_MC_VERSION)),
+        m_ui->content);
+    horizonInfoLabel->setWordWrap(true);
+    m_ui->verticalLayout_3->insertWidget(0, horizonInfoLabel);
+
+    m_ui->versionList->hide();
+    m_ui->label->hide();
+    m_ui->releaseFilter->hide();
+    m_ui->snapshotFilter->hide();
+    m_ui->betaFilter->hide();
+    m_ui->alphaFilter->hide();
+    m_ui->experimentsFilter->hide();
+    m_ui->refreshBtn->hide();
 
     // Horizon does not use Java mod loaders (Forge/NeoForge/Fabric/Quilt/LiteLoader).
     m_selectedLoaderVersion = nullptr;
@@ -72,17 +93,15 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
 void CustomPage::openedImpl()
 {
     if (!m_initialized) {
-        auto vlist = APPLICATION->metadataIndex()->get("net.minecraft");
-        m_ui->versionList->initialize(vlist.get());
+        m_selectedVersion = std::make_shared<HorizonGameVersion>();
         m_initialized = true;
-    } else {
-        suggestCurrent();
     }
+    suggestCurrent();
 }
 
 void CustomPage::refresh()
 {
-    m_ui->versionList->loadList(true);
+    suggestCurrent();
 }
 
 void CustomPage::loaderRefresh()
@@ -172,7 +191,8 @@ void CustomPage::suggestCurrent()
 
     // There isn't a selected version if the version list is empty
     if (m_selectedLoaderVersion == nullptr) {
-        m_dialog->setSuggestedPack(m_selectedVersion->descriptor(), new VanillaCreationTask(m_selectedVersion));
+        m_dialog->setSuggestedPack(QStringLiteral("Horizon %1").arg(m_selectedVersion->descriptor()),
+                                   new VanillaCreationTask(m_selectedVersion));
     } else {
         QString suggestedName = QString("%1 %2").arg(m_selectedVersion->descriptor(), m_selectedLoader.displayName());
         const auto componentId = m_selectedLoader.componentId();

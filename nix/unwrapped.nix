@@ -6,7 +6,6 @@
   gamemode,
   jdk17,
   kdePackages,
-  libnbtplusplus,
   ninja,
   pkg-config,
   qrencode,
@@ -38,7 +37,7 @@ let
 in
 
 stdenv.mkDerivation {
-  pname = "prismlauncher-unwrapped";
+  pname = "prismalauncher-unwrapped";
   version = "12.0-unstable-${date}";
 
   src = lib.fileset.toSource {
@@ -46,6 +45,7 @@ stdenv.mkDerivation {
     fileset = lib.fileset.unions [
       ../CMakeLists.txt
       ../COPYING.md
+      ../LICENSES
 
       ../buildconfig
       ../cmake
@@ -56,15 +56,10 @@ stdenv.mkDerivation {
     ];
   };
 
-  postUnpack = ''
-    rm -rf source/libraries/libnbtplusplus
-    ln -s ${libnbtplusplus} source/libraries/libnbtplusplus
-  '';
-
   # Ensure that instance shortcuts point to our final wrapper, rather than this unwrapped version
   postPatch = ''
     substituteInPlace launcher/minecraft/ShortcutUtils.cpp \
-      --replace-fail 'QApplication::applicationFilePath()' 'QProcessEnvironment::systemEnvironment().value("NIX_LAUNCHER_WRAPPER", "${placeholder "out"}/bin/prismlauncher")'
+      --replace-fail 'QApplication::applicationFilePath()' 'QProcessEnvironment::systemEnvironment().value("NIX_LAUNCHER_WRAPPER", "${placeholder "out"}/bin/prismalauncher")'
   '';
 
   nativeBuildInputs = [
@@ -107,19 +102,16 @@ stdenv.mkDerivation {
   dontWrapQtApps = true;
 
   meta = {
-    description = "Free, open source launcher for Minecraft";
+    description = "Independent open-source launcher for the Horizon ecosystem";
     longDescription = ''
-      Allows you to have multiple, separate instances of Minecraft (each with
-      their own mods, texture packs, saves, etc) and helps you manage them and
-      their associated options with a simple interface.
+      Prisma Launcher is a Horizon-native fork of Prism Launcher for managing
+      isolated instances, Horizon mods, worlds, and resource/shader packs.
+      Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
     '';
-    homepage = "https://prismlauncher.org/";
+    homepage = "https://github.com/tuxpepe1893/prisma-launcher";
     license = lib.licenses.gpl3Only;
-    maintainers = with lib.maintainers; [
-      Scrumplex
-      getchoo
-    ];
-    mainProgram = "prismlauncher";
+    maintainers = [ ];
+    mainProgram = "prismalauncher";
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
   };
 }

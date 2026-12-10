@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /*
- *  Prism Launcher - Minecraft Launcher (Horizon Edition)
+ *  Prisma Launcher - Fork of Prism Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include "HorizonLaunchApi.h"
@@ -14,6 +23,8 @@
 #include <QJsonObject>
 #include <QProcess>
 #include <QRegularExpression>
+
+#include "LaunchMode.h"
 
 namespace Horizon {
 
@@ -276,6 +287,59 @@ QByteArray buildSessionJson(const AuthSessionPtr& session)
         obj.insert(QStringLiteral("user_type"), session->user_type.isEmpty() ? QStringLiteral("msa") : session->user_type);
     }
     return QJsonDocument(obj).toJson(QJsonDocument::Compact);
+}
+
+SessionAuthorizationResult authorizeLaunchSession(const AuthSessionPtr& session,
+                                                  bool hasVerifiedOwnerAccount,
+                                                  const ClientApiInfo& api)
+{
+    SessionAuthorizationResult result;
+    if (!session) {
+        result.errorMessage = QStringLiteral(
+            "Horizon cannot launch without a verified Minecraft: Java Edition account. Please sign in with Microsoft in Accounts.");
+        return result;
+    }
+
+    if (session->launchMode == LaunchMode::Demo) {
+        result.errorMessage = QStringLiteral(
+            "Demo mode is disabled in Prisma Launcher. Please sign in with a Microsoft account owning Minecraft: Java Edition.");
+        return result;
+    }
+
+    const bool hasMsaSession = session->launchMode == LaunchMode::Normal &&
+                               session->user_type.compare(QStringLiteral("msa"), Qt::CaseInsensitive) == 0 &&
+                               !session->access_token.isEmpty();
+
+    if (hasMsaSession) {
+        if (!api.hasOption(QStringLiteral("--session-stdin"))) {
+            result.errorMessage = QStringLiteral(
+                "Horizon client does not advertise --session-stdin; refusing unauthenticated launch.");
+            return result;
+        }
+        result.allowed = true;
+        result.useOnlineSessionStdin = true;
+        return result;
+    }
+
+    if (session->launchMode == LaunchMode::Offline) {
+        if (!hasVerifiedOwnerAccount) {
+            result.errorMessage = QStringLiteral(
+                "Offline launch requires at least one Microsoft account in Prisma Launcher that owns Minecraft: Java Edition.");
+            return result;
+        }
+        if (!api.hasOption(QStringLiteral("--developer-single-player"))) {
+            result.errorMessage = QStringLiteral(
+                "Horizon client does not support offline single-player mode (--developer-single-player).");
+            return result;
+        }
+        result.allowed = true;
+        result.useOfflineSinglePlayer = true;
+        return result;
+    }
+
+    result.errorMessage = QStringLiteral(
+        "A valid Microsoft account session owning Minecraft: Java Edition is required to launch Horizon.");
+    return result;
 }
 
 QStringList buildClientArguments(const ClientApiInfo& api, const LaunchParams& params)

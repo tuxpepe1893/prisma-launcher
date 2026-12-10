@@ -4,6 +4,7 @@
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
  *  Copyright (C) 2022 Jamie Mansfield <jmansfield@cadixdev.org>
  *  Copyright (C) 2023 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -329,14 +330,9 @@ void MinecraftInstance::populateLaunchMenu(QMenu* menu)
     normalLaunch->setShortcut(QKeySequence::Open);
     QAction* normalLaunchOffline = menu->addAction(tr("Launch &Offline"));
     normalLaunchOffline->setShortcut(QKeySequence(tr("Ctrl+Shift+O")));
-    QAction* normalLaunchDemo = menu->addAction(tr("Launch &Demo"));
-    normalLaunchDemo->setShortcut(QKeySequence(tr("Ctrl+Alt+O")));
-
-    normalLaunchDemo->setEnabled(supportsDemo());
 
     connect(normalLaunch, &QAction::triggered, this, [this] { APPLICATION->launch(this); });
     connect(normalLaunchOffline, &QAction::triggered, this, [this] { APPLICATION->launch(this, LaunchMode::Offline); });
-    connect(normalLaunchDemo, &QAction::triggered, this, [this] { APPLICATION->launch(this, LaunchMode::Demo); });
 
     auto accounts = APPLICATION->accounts();
     if (accounts->count() > 1) {
@@ -410,14 +406,6 @@ QString MinecraftInstance::getLocalLibraryPath() const
     return libraries_dir.absolutePath();
 }
 
-bool MinecraftInstance::supportsDemo() const
-{
-    Version instance_ver{ getPackProfile()->getComponentVersion("net.minecraft") };
-    // Demo mode was introduced in 1.3.1: https://minecraft.wiki/w/Demo_mode#History
-    // FIXME: Due to Version constraints atm, this can't handle well non-release versions
-    return instance_ver >= Version("1.3.1");
-}
-
 QString MinecraftInstance::jarModsDir() const
 {
     QDir jarmods_dir(FS::PathCombine(instanceRoot(), "jarmods/"));
@@ -426,7 +414,7 @@ QString MinecraftInstance::jarModsDir() const
 
 QString MinecraftInstance::modsRoot() const
 {
-    return FS::PathCombine(gameRoot(), "mods");
+    return FS::PathCombine(instanceRoot(), "horizon-mods");
 }
 
 QString MinecraftInstance::coreModsDir() const
@@ -1146,16 +1134,7 @@ QString MinecraftInstance::getStatusbarDescription()
 
 QList<LaunchStep::Ptr> MinecraftInstance::createUpdateTask()
 {
-    return {
-        // create folders
-        makeShared<FoldersTask>(this),
-        // libraries download
-        makeShared<LibrariesTask>(this),
-        // FML libraries download and copy into the instance
-        makeShared<LegacyFMLLibrariesTask>(this),
-        // assets update
-        makeShared<AssetUpdateTask>(this),
-    };
+    return {};
 }
 
 LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, MinecraftTarget::Ptr targetToJoin)

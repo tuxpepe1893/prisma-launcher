@@ -1,3 +1,6 @@
+/*
+ * Modified in 2026 by Prisma Launcher Contributors: renamed IPC socket/lock prefix to "prisma".
+ */
 /****************************************************************************
 **
 ** Copyright (C) 2013 Digia Plc and/or its subsidiary(-ies).
@@ -77,7 +80,7 @@ ApplicationId ApplicationId::fromTraditionalApp()
     prefix.truncate(6);
     QByteArray idc = protoId.toUtf8();
     quint16 idNum = qChecksum(idc);
-    auto socketName = QLatin1String("pl") + prefix + QLatin1Char('-') + QString::number(idNum, 16).left(12);
+    auto socketName = QLatin1String("prisma") + prefix + QLatin1Char('-') + QString::number(idNum, 16).left(12);
 #if defined(Q_OS_WIN)
     if (!pProcessIdToSessionId) {
         QLibrary lib("kernel32");
@@ -99,12 +102,12 @@ ApplicationId ApplicationId::fromPathAndVersion(const QString& dataPath, const Q
     QCryptographicHash shasum(QCryptographicHash::Algorithm::Sha1);
     QString result = dataPath + QLatin1Char('-') + version;
     shasum.addData(result.toUtf8());
-    return ApplicationId(QLatin1String("pl") + QString::fromLatin1(shasum.result().toHex()).left(12));
+    return ApplicationId(QLatin1String("prisma") + QString::fromLatin1(shasum.result().toHex()).left(12));
 }
 
 ApplicationId ApplicationId::fromCustomId(const QString& id)
 {
-    return ApplicationId(QLatin1String("pl") + id);
+    return ApplicationId(QLatin1String("prisma") + id);
 }
 
 ApplicationId ApplicationId::fromRawString(const QString& id)

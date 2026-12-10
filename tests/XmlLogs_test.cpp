@@ -5,6 +5,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2025 Rachel Powers <508861+Ryex@users.noreply.github.com>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -53,15 +54,13 @@ class XmlLogParseTest : public QObject {
 
     void parseEventTimestamp()
     {
-        // Taken verbatim from testdata/TestLogs/vanilla-1.21.5.xml.log. These two events sit just under
-        // two seconds apart, as they do in the plain text capture of the same startup sequence - read as
-        // seconds they would be 33 minutes apart, in the year 57267.
+        // Two synthetic log4j events ~2 seconds apart (milliseconds since epoch, not seconds).
         const QStringList lines = {
-            R"(  <log4j:Event logger="com.mojang.datafixers.DataFixerBuilder" timestamp="1745005148589" level="INFO" thread="Datafixer Bootstrap">)",
-            R"(    <log4j:Message><![CDATA[263 Datafixer optimizations took 906 milliseconds]]></log4j:Message>)",
+            R"(  <log4j:Event logger="org.example.bootstrap.Bootstrap" timestamp="1745005148589" level="INFO" thread="Bootstrap">)",
+            R"(    <log4j:Message><![CDATA[Synthetic bootstrap tasks took 906 milliseconds]]></log4j:Message>)",
             R"(  </log4j:Event>)",
-            R"(  <log4j:Event logger="com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService" timestamp="1745005150587" level="INFO" thread="Render thread">)",
-            R"(    <log4j:Message><![CDATA[Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]]]></log4j:Message>)",
+            R"(  <log4j:Event logger="org.example.auth.AuthService" timestamp="1745005150587" level="INFO" thread="Render thread">)",
+            R"(    <log4j:Message><![CDATA[Environment: endpoint=https://example.invalid/api, mode=TEST]]></log4j:Message>)",
             R"(  </log4j:Event>)",
         };
 
@@ -89,19 +88,19 @@ class XmlLogParseTest : public QObject {
     {
         QString source = QFINDTESTDATA("testdata/TestLogs");
 
-        auto shortXmlResult = FS::read(FS::PathCombine(source, "vanilla-1.21.5.xml.log"));
+        auto shortXmlResult = FS::read(FS::PathCombine(source, "synthetic-short.xml.log"));
         if (!shortXmlResult) {
             QFAIL(qPrintable(shortXmlResult.error()));
         }
         QString shortXml = QString::fromUtf8(shortXmlResult.value());
 
-        auto shortTextResult = FS::read(FS::PathCombine(source, "vanilla-1.21.5.text.log"));
+        auto shortTextResult = FS::read(FS::PathCombine(source, "synthetic-short.text.log"));
         if (!shortTextResult) {
             QFAIL(qPrintable(shortTextResult.error()));
         }
         QString shortText = QString::fromUtf8(shortTextResult.value());
 
-        auto shortLevelsResult = FS::read(FS::PathCombine(source, "vanilla-1.21.5-levels.txt"));
+        auto shortLevelsResult = FS::read(FS::PathCombine(source, "synthetic-short-levels.txt"));
         if (!shortLevelsResult) {
             QFAIL(qPrintable(shortLevelsResult.error()));
         }
@@ -109,30 +108,30 @@ class XmlLogParseTest : public QObject {
             QString::fromUtf8(shortLevelsResult.value()).split(QRegularExpression("\n|\r\n|\r"), Qt::SkipEmptyParts);
 
         QList<MessageLevel> shortTextLevels;
-        shortTextLevels.reserve(24);
+        shortTextLevels.reserve(10);
         std::transform(shortTextLevels_s.cbegin(), shortTextLevels_s.cend(), std::back_inserter(shortTextLevels),
                        [](const QString& line) { return MessageLevel::fromName(line.trimmed()); });
 
-        auto longXmlResult = FS::read(FS::PathCombine(source, "TerraFirmaGreg-Modern-forge.xml.log"));
+        auto longXmlResult = FS::read(FS::PathCombine(source, "synthetic-multi.xml.log"));
         if (!longXmlResult) {
             QFAIL(qPrintable(longXmlResult.error()));
         }
         QString longXml = QString::fromUtf8(longXmlResult.value());
 
-        auto longTextResult = FS::read(FS::PathCombine(source, "TerraFirmaGreg-Modern-forge.text.log"));
+        auto longTextResult = FS::read(FS::PathCombine(source, "synthetic-multi.text.log"));
         if (!longTextResult) {
             QFAIL(qPrintable(longTextResult.error()));
         }
         QString longText = QString::fromUtf8(longTextResult.value());
 
-        auto longLevelsResult = FS::read(FS::PathCombine(source, "TerraFirmaGreg-Modern-levels.txt"));
+        auto longLevelsResult = FS::read(FS::PathCombine(source, "synthetic-multi-levels.txt"));
         if (!longLevelsResult) {
             QFAIL(qPrintable(longLevelsResult.error()));
         }
         QStringList longTextLevels_s =
             QString::fromUtf8(longLevelsResult.value()).split(QRegularExpression("\n|\r\n|\r"), Qt::SkipEmptyParts);
 
-        auto longXmlLevelsResult = FS::read(FS::PathCombine(source, "TerraFirmaGreg-Modern-xml-levels.txt"));
+        auto longXmlLevelsResult = FS::read(FS::PathCombine(source, "synthetic-multi-xml-levels.txt"));
         if (!longXmlLevelsResult) {
             QFAIL(qPrintable(longXmlLevelsResult.error()));
         }
@@ -140,11 +139,11 @@ class XmlLogParseTest : public QObject {
             QString::fromUtf8(longXmlLevelsResult.value()).split(QRegularExpression("\n|\r\n|\r"), Qt::SkipEmptyParts);
 
         QList<MessageLevel> longTextLevelsPlain;
-        longTextLevelsPlain.reserve(974);
+        longTextLevelsPlain.reserve(9);
         std::transform(longTextLevels_s.cbegin(), longTextLevels_s.cend(), std::back_inserter(longTextLevelsPlain),
                        [](const QString& line) { return MessageLevel::fromName(line.trimmed()); });
         QList<MessageLevel> longTextLevelsXml;
-        longTextLevelsXml.reserve(896);
+        longTextLevelsXml.reserve(7);
         std::transform(longTextLevelsXml_s.cbegin(), longTextLevelsXml_s.cend(), std::back_inserter(longTextLevelsXml),
                        [](const QString& line) { return MessageLevel::fromName(line.trimmed()); });
 
@@ -152,10 +151,10 @@ class XmlLogParseTest : public QObject {
         QTest::addColumn<int>("num_entries");
         QTest::addColumn<QList<MessageLevel>>("entry_levels");
 
-        QTest::newRow("short-vanilla-plain") << shortText << 25 << shortTextLevels;
-        QTest::newRow("short-vanilla-xml") << shortXml << 25 << shortTextLevels;
-        QTest::newRow("long-forge-plain") << longText << 945 << longTextLevelsPlain;
-        QTest::newRow("long-forge-xml") << longXml << 869 << longTextLevelsXml;
+        QTest::newRow("short-synthetic-plain") << shortText << 10 << shortTextLevels;
+        QTest::newRow("short-synthetic-xml") << shortXml << 10 << shortTextLevels;
+        QTest::newRow("multi-synthetic-plain") << longText << 9 << longTextLevelsPlain;
+        QTest::newRow("multi-synthetic-xml") << longXml << 7 << longTextLevelsXml;
     }
 
     void parseXml()
@@ -199,17 +198,17 @@ class XmlLogParseTest : public QObject {
 
         // ... while real events, spread over several lines or not, still have to be recognised.
         QTest::newRow("event over several lines")
-            << QStringList{ R"(  <log4j:Event logger="fqq" timestamp="1745005150596" level="INFO" thread="Render thread">)",
-                            R"(    <log4j:Message><![CDATA[Setting user: Ryexandrite]]></log4j:Message>)", R"(  </log4j:Event>)" }
-            << QStringList{ "Setting user: Ryexandrite" };
+            << QStringList{ R"(  <log4j:Event logger="org.example.App" timestamp="1745005150596" level="INFO" thread="Render thread">)",
+                            R"(    <log4j:Message><![CDATA[Setting user: ExampleUser]]></log4j:Message>)", R"(  </log4j:Event>)" }
+            << QStringList{ "Setting user: ExampleUser" };
         QTest::newRow("event with attributes on the next line")
-            << QStringList{ R"(  <log4j:Event)", R"(      logger="fqq" timestamp="1745005150596" level="INFO" thread="Render thread">)",
-                            R"(    <log4j:Message><![CDATA[Setting user: Ryexandrite]]></log4j:Message>)", R"(  </log4j:Event>)" }
-            << QStringList{ "Setting user: Ryexandrite" };
+            << QStringList{ R"(  <log4j:Event)", R"(      logger="org.example.App" timestamp="1745005150596" level="INFO" thread="Render thread">)",
+                            R"(    <log4j:Message><![CDATA[Setting user: ExampleUser]]></log4j:Message>)", R"(  </log4j:Event>)" }
+            << QStringList{ "Setting user: ExampleUser" };
         QTest::newRow("event preceded by text")
-            << QStringList{ R"(stray output <log4j:Event logger="fqq" timestamp="1745005150596" level="INFO" thread="Render thread">)"
-                            R"(<log4j:Message><![CDATA[Setting user: Ryexandrite]]></log4j:Message></log4j:Event>)" }
-            << QStringList{ "stray output ", "Setting user: Ryexandrite" };
+            << QStringList{ R"(stray output <log4j:Event logger="org.example.App" timestamp="1745005150596" level="INFO" thread="Render thread">)"
+                            R"(<log4j:Message><![CDATA[Setting user: ExampleUser]]></log4j:Message></log4j:Event>)" }
+            << QStringList{ "stray output ", "Setting user: ExampleUser" };
     }
 
     void parseAngleBrackets()

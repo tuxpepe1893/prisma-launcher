@@ -2,22 +2,22 @@
     "downloads": {
         "classifiers": {
             "natives-osx": {
-                "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-osx.jar",
-                "sha1": "62503ee712766cf77f97252e5902786fd834b8c5",
-                "size": 418331,
-                "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-osx.jar"
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-osx.jar",
+                "sha1": "6666666666666666666666666666666666666666",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-osx.jar"
             },
             "natives-windows-32": {
-                "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar",
-                "sha1": "7c6affe439099806a4f552da14c42f9d643d8b23",
-                "size": 386792,
-                "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar"
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar",
+                "sha1": "7777777777777777777777777777777777777777",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar"
             },
             "natives-windows-64": {
-                "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar",
-                "sha1": "39d0c3d363735b4785598e0e7fbf8297c706a9f9",
-                "size": 463390,
-                "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar"
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar",
+                "sha1": "8888888888888888888888888888888888888888",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar"
             }
         }
     },
@@ -26,7 +26,7 @@
             "META-INF/"
         ]
     },
-    "name": "tv.twitch:twitch-platform:5.16",
+    "name": "org.example.arch:archlib:3.0.0",
     "natives": {
         "linux": "natives-linux",
         "osx": "natives-osx",

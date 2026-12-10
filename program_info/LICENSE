@@ -1,14 +1,6 @@
-Prisma Launcher Branding & Artwork License
-
-Copyright (C) 2026 Prisma Launcher Contributors
-
-The original Prisma Launcher icons and branding assets in this directory
-(`prisma_icon_1024.png`, `org.prismalauncher.PrismaLauncher.svg`,
-`org.prismalauncher.PrismaLauncher_256.png`, `prismalauncher.icns`,
-`prismalauncher.ico`, and `PrismaLauncher.icon/`) are licensed under the
-GNU General Public License, version 3 (GPL-3.0-only), matching the main
-repository `LICENSE`.
-
-All upstream Prism Launcher logos and trademarks have been removed from this
-repository. Prisma Launcher is not affiliated with or endorsed by Prism Launcher,
-Mojang AB, or Microsoft.
+All clean-room Prisma Launcher branding assets in `program_info/`
+(`prisma_icon_1024.png`, `io.github.tuxpepe1893.PrismaLauncher.svg`,
+`io.github.tuxpepe1893.PrismaLauncher_256.png`, `prismalauncher.icns`,
+`prismalauncher.ico`, and `PrismaLauncher.icon/Assets/prism_emblem.svg`)
+are Copyright (C) 2026 Prisma Launcher Contributors and are licensed under
+the GNU General Public License, version 3 (GPL-3.0-only). See `../LICENSE`.

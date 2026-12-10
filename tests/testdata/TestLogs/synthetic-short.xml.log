@@ -1,0 +1,30 @@
+  <log4j:Event logger="org.example.bootstrap.Main" timestamp="1770000000000" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Starting synthetic bootstrap]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.auth.Service" timestamp="1770000001000" level="INFO" thread="main">
+    <log4j:Message><![CDATA[Environment endpoint https://example.invalid/api]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.client.Client" timestamp="1770000001500" level="INFO" thread="main">
+    <log4j:Message><![CDATA[User profile: ExampleUser]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.gfx.Renderer" timestamp="1770000002000" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Initialized synthetic graphics backend]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.gfx.Pipeline" timestamp="1770000002500" level="WARN" thread="Render thread">
+    <log4j:Message><![CDATA[Optional sampler unused in synthetic shader pipeline]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.cache.Index" timestamp="1770000003000" level="DEBUG" thread="Worker-1">
+    <log4j:Message><![CDATA[Cache index loaded with 128 synthetic entries]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.audio.Mixer" timestamp="1770000003500" level="INFO" thread="Render thread">
+    <log4j:Message><![CDATA[Audio device ready]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.net.Server" timestamp="1770000004000" level="ERROR" thread="Server thread">
+    <log4j:Message><![CDATA[Simulated recoverable warning test]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.bootstrap.Hooks" timestamp="1770000004500" level="TRACE" thread="main">
+    <log4j:Message><![CDATA[Shutdown hook registered]]></log4j:Message>
+  </log4j:Event>
+  <log4j:Event logger="org.example.bootstrap.Main" timestamp="1770000005000" level="FATAL" thread="main">
+    <log4j:Message><![CDATA[Simulated fatal sentinel test]]></log4j:Message>
+  </log4j:Event>

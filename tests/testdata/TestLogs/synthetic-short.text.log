@@ -1,0 +1,10 @@
+[10:00:00] [main/INFO]: Starting synthetic bootstrap
+[10:00:01] [main/INFO]: Environment endpoint https://example.invalid/api
+[10:00:01] [main/INFO]: User profile: ExampleUser
+[10:00:02] [Render thread/INFO]: Initialized synthetic graphics backend
+[10:00:02] [Render thread/WARN]: Optional sampler unused in synthetic shader pipeline
+[10:00:03] [Worker-1/DEBUG]: Cache index loaded with 128 synthetic entries
+[10:00:03] [Render thread/INFO]: Audio device ready
+[10:00:04] [Server thread/ERROR]: Simulated recoverable warning test
+[10:00:04] [main/TRACE]: Shutdown hook registered
+[10:00:05] [main/FATAL]: Simulated fatal sentinel test

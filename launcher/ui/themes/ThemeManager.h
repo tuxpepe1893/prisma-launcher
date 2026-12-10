@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2024 Tayou <git@tayou.org>
  *  Copyright (C) 2024 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -91,6 +92,5 @@ class ThemeManager {
     NSObject* m_windowTitlebarObserver = nullptr;
 #endif
 
-    static inline const QStringList s_builtinIcons{"pe_colored",  "pe_light", "pe_dark",    "pe_blue", "breeze_light",
-                                                   "breeze_dark", "flat",     "flat_white", "multimc"};
+    static inline const QStringList s_builtinIcons{ "breeze_light", "breeze_dark", "multimc" };
 };

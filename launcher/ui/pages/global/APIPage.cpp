@@ -5,6 +5,7 @@
  *  Copyright (c) 2022 Jamie Mansfield <jmansfield@cadixdev.org>
  *  Copyright (c) 2022 Lenny McLennington <lenny@sneed.church>
  *  Copyright (C) 2023 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -90,6 +91,22 @@ APIPage::APIPage(QWidget* parent) : QWidget(parent), ui(new Ui::APIPage)
     resetBaseURLNote();
     connect(ui->pasteTypeComboBox, currentIndexChangedSignal, this, &APIPage::updateBaseURLNote);
     connect(ui->baseURLEntry, &QLineEdit::textEdited, this, &APIPage::resetBaseURLNote);
+
+    // Hide legacy Minecraft metadata/mod-platform fields unused in Horizon builds.
+    ui->groupBox_meta->hide();
+    ui->groupBox_assets->hide();
+    ui->groupBox_fmllibs->hide();
+    ui->groupBox_msa->setTitle(tr("Microsoft Authentication"));
+    ui->modrinthTokenLabel->hide();
+    ui->modrinthToken->hide();
+    ui->label_8->hide();
+    ui->flameKeyLabel->hide();
+    ui->flameKey->hide();
+    ui->label_10->hide();
+    ui->FallbackMRBlockedMods->hide();
+    ui->label_12->hide();
+    ui->technicClientID->hide();
+    ui->label_11->hide();
 }
 
 APIPage::~APIPage()
@@ -202,6 +219,7 @@ void APIPage::applySettings()
     s->set("ModrinthToken", modrinthToken);
     s->set("UserAgentOverride", ui->userAgentLineEdit->text());
     s->set("TechnicClientID", ui->technicClientID->text());
+    APPLICATION->updateCapabilities();
 }
 
 bool APIPage::apply()

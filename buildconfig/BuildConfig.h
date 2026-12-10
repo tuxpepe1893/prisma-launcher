@@ -190,7 +190,7 @@ class Config {
     /**
      * The build that is reported to the Technic API.
      */
-    QString TECHNIC_API_BUILD = "multimc";
+    QString TECHNIC_API_BUILD = "prismalauncher";
 
     QString MODRINTH_STAGING_URL = "https://staging-api.modrinth.com/v2";
     QString MODRINTH_PROD_URL = "https://api.modrinth.com/v2";

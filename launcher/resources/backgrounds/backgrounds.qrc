@@ -1,13 +1,5 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
     <qresource prefix="/backgrounds">
-        <!-- teawie images -->
-        <!-- copyright (c) SympathyTea 2023 -->
-        <!-- these are licensed under the CC BY-SA 4.0 and have been unmodified aside from downscaling -->
-        <!-- the full license with appropriate notices is avalible at https://creativecommons.org/licenses/by-sa/4.0/ -->
-        <!-- https://commons.wikimedia.org/wiki/File:Teawie.png -->
-        <!-- https://commons.wikimedia.org/wiki/File:Teawie_Holiday.png -->
-        <!-- https://commons.wikimedia.org/wiki/File:Teawie_Party.png -->
-        <!-- https://commons.wikimedia.org/wiki/File:Teawie_Halloween.png -->
     </qresource>
 </RCC>

@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>NSCameraUsageDescription</key>
-    <string>A Minecraft mod wants to access your camera.</string>
+    <string>A Horizon runtime plugin or mod requested camera access.</string>
     <key>NSMicrophoneUsageDescription</key>
-    <string>A Minecraft mod wants to access your microphone.</string>
+    <string>A Horizon runtime plugin or mod requested microphone access.</string>
     <key>NSDownloadsFolderUsageDescription</key>
-    <string>${Launcher_DisplayName} uses access to your Downloads folder to help you more quickly add mods that can't be automatically downloaded to your instance. You can change where ${Launcher_DisplayName} scans for downloaded mods in Settings or the prompt that appears.</string>
+    <string>${Launcher_DisplayName} uses access to your Downloads folder to help you add local resource packs, worlds, or mods. You can change this behavior in Settings.</string>
     <key>NSLocalNetworkUsageDescription</key>
-    <string>Minecraft uses the local network to find and connect to LAN servers.</string>
+    <string>${Launcher_DisplayName} uses the local network when Horizon discovers or connects to LAN servers.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSHighResolutionCapable</key>
@@ -58,7 +58,6 @@
             <key>CFBundleTypeExtensions</key>
             <array>
                 <string>zip</string>
-                <string>mrpack</string>
             </array>
             <key>CFBundleTypeName</key>
             <string>${Launcher_DisplayName} instance</string>
@@ -79,26 +78,9 @@
     <array>
         <dict>
             <key>CFBundleURLName</key>
-            <string>Curseforge</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-            <string>curseforge</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleURLName</key>
-            <string>Modrinth</string>
-            <key>CFBundleURLSchemes</key>
-            <array>
-            <string>modrinth</string>
-            </array>
-        </dict>
-        <dict>
-            <key>CFBundleURLName</key>
             <string>${Launcher_Name}</string>
             <key>CFBundleURLSchemes</key>
             <array>
-            <string>prismalauncher</string>
             <string>${MACOSX_BUNDLE_EXECUTABLE_NAME}</string>
             </array>
         </dict>

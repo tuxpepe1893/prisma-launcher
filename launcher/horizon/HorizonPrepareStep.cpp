@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /*
- *  Prism Launcher - Minecraft Launcher (Horizon Edition)
+ *  Prisma Launcher - Fork of Prism Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include "HorizonPrepareStep.h"
@@ -30,6 +39,7 @@
 #include "java/JavaInstall.h"
 #include "java/JavaInstallList.h"
 #include "launch/LaunchTask.h"
+#include "minecraft/auth/AccountList.h"
 #include "net/ChecksumValidator.h"
 #include "net/Request.h"
 
@@ -300,6 +310,17 @@ void HorizonPrepareStep::proceed()
         m_ctx->preparedDir = FS::PathCombine(
             defaultPreparedDir(),
             QStringLiteral("%1-s%2-v%3").arg(mcVersion, m_ctx->prepareApi.schema, m_ctx->prepareApi.outputVersion));
+    }
+
+    const bool hasVerifiedOwner = APPLICATION && APPLICATION->accounts() && APPLICATION->accounts()->anyAccountIsValid();
+    const bool isAuthorizedSession =
+        hasValidOwnerSession() || (m_session && m_session->launchMode == LaunchMode::Offline && hasVerifiedOwner);
+    if (!isAuthorizedSession) {
+        const QString msg =
+            tr("Launching Horizon requires signing in with a Microsoft account that owns Minecraft: Java Edition.");
+        emit logLine(msg, MessageLevel::Fatal);
+        emitFailed(msg);
+        return;
     }
 
     // Fast check before preparing

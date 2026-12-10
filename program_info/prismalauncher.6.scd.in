@@ -3,7 +3,7 @@
 
 # NAME
 
-@Launcher_APP_BINARY_NAME@ - a launcher and instance manager for Minecraft.
+@Launcher_APP_BINARY_NAME@ - an independent open-source launcher for the Horizon ecosystem.
 
 
 # SYNOPSIS
@@ -13,10 +13,11 @@
 
 # DESCRIPTION
 
-Prisma Launcher is a custom launcher for Minecraft (Horizon ecosystem) that allows you to easily manage
-multiple installations at once. It also allows you to easily
-install and remove mods by simply dragging and dropping.
-Here are the current features of Prisma Launcher.
+Prisma Launcher is an independent open-source launcher for the Horizon ecosystem
+(forked from Prism Launcher) that allows you to manage multiple isolated
+instances, Horizon mods (.hmod), worlds, and resource/shader packs.
+
+NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 # OPTIONS
 
@@ -75,7 +76,7 @@ variables, besides other common Qt variables:
 
 GitHub: @Launcher_Git@
 
-Main website: https://@Launcher_Domain@
+Project repository: @Launcher_Git@
 
 # AUTHORS
 

@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
  *  Copyright (C) 2023 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -126,9 +127,18 @@ void LaunchController::decideAccount()
 
 LaunchDecision LaunchController::decideLaunchMode()
 {
-    if (!m_accountToUse || m_wantedLaunchMode == LaunchMode::Demo) {
-        m_actualLaunchMode = LaunchMode::Demo;
-        return LaunchDecision::Continue;
+    if (m_wantedLaunchMode == LaunchMode::Demo) {
+        CustomMessageBox::selectable(m_parentWidget, tr("Demo Mode Disabled"),
+                                     tr("Demo mode is disabled in %1.\n"
+                                        "Please sign in with a Microsoft account that owns Minecraft: Java Edition.")
+                                         .arg(BuildConfig.LAUNCHER_DISPLAYNAME),
+                                     QMessageBox::Warning, QMessageBox::Ok)
+            ->exec();
+        return LaunchDecision::Abort;
+    }
+
+    if (!m_accountToUse) {
+        return LaunchDecision::Abort;
     }
 
     const auto* accounts = APPLICATION->accounts();
@@ -148,8 +158,17 @@ LaunchDecision LaunchController::decideLaunchMode()
     }
 
     if (!accountToCheck) {
-        m_actualLaunchMode = LaunchMode::Demo;
-        return LaunchDecision::Continue;
+        auto reply = CustomMessageBox::selectable(
+                         m_parentWidget, tr("Minecraft Ownership Required"),
+                         tr("This account does not own Minecraft: Java Edition.\n"
+                            "Launching Horizon requires a Microsoft account that owns Minecraft: Java Edition.\n\n"
+                            "Would you like to open the account manager?"),
+                         QMessageBox::Warning, QMessageBox::Yes | QMessageBox::No)
+                         ->exec();
+        if (reply == QMessageBox::Yes) {
+            APPLICATION->ShowGlobalSettings(m_parentWidget, "accounts");
+        }
+        return LaunchDecision::Abort;
     }
 
     auto state = accountToCheck->accountState();
@@ -205,24 +224,6 @@ LaunchDecision LaunchController::decideLaunchMode()
     return LaunchDecision::Abort;
 }
 
-bool LaunchController::askPlayDemo() const
-{
-    QMessageBox box(m_parentWidget);
-    box.setWindowTitle(tr("Play demo?"));
-    QString text = m_accountToUse
-                       ? tr("This account does not own Minecraft.\nYou need to purchase the game first to play the full version.")
-                       : tr("No account was selected for launch.");
-    text += tr("\n\nDo you want to play the demo?");
-    box.setText(text);
-    box.setIcon(QMessageBox::Warning);
-    const auto* demoButton = box.addButton(tr("Play Demo"), QMessageBox::ButtonRole::YesRole);
-    auto* cancelButton = box.addButton(tr("Cancel"), QMessageBox::ButtonRole::NoRole);
-    box.setDefaultButton(cancelButton);
-
-    box.exec();
-    return box.clickedButton() == demoButton;
-}
-
 QString LaunchController::askOfflineName(const QString& playerName, bool* ok)
 {
     if (ok != nullptr) {
@@ -236,8 +237,8 @@ QString LaunchController::askOfflineName(const QString& playerName, bool* ok)
             Q_ASSERT(false);
             return "";
         case LaunchMode::Demo:
-            message = tr("Choose your demo mode player name");
-            break;
+            Q_ASSERT(false);
+            return "";
         case LaunchMode::Offline:
             if (m_wantedLaunchMode == LaunchMode::Normal) {
                 auto netErr = m_accountToUse->accountData()->networkError;
@@ -286,18 +287,8 @@ void LaunchController::login()
     }
 
     if (m_actualLaunchMode == LaunchMode::Demo) {
-        if (m_wantedLaunchMode == LaunchMode::Demo || askPlayDemo()) {
-            bool ok = false;
-            auto name = askOfflineName("Player", &ok);
-            if (ok) {
-                m_session = std::make_shared<AuthSession>();
-                m_session->MakeDemo(name, MinecraftAccount::uuidFromUsername(name).toString(QUuid::Id128));
-                launchInstance();
-                return;
-            }
-        }
-
-        emitFailed(tr("No account selected for launch"));
+        emitFailed(tr("Demo mode is disabled in %1; please sign in with a Microsoft account owning Minecraft: Java Edition.")
+                       .arg(BuildConfig.LAUNCHER_DISPLAYNAME));
         return;
     }
 
@@ -399,7 +390,7 @@ void LaunchController::launchInstance()
 
         m_launcher->prependStep(makeShared<PrintServers>(m_launcher, servers));
     } else {
-        online_mode = m_actualLaunchMode == LaunchMode::Demo ? "demo" : "offline";
+        online_mode = "offline";
     }
 
     m_launcher->prependStep(makeShared<TextPrint>(m_launcher, "Launched instance in " + online_mode + " mode\n", MessageLevel::Launcher));

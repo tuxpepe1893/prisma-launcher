@@ -1,6 +1,6 @@
 #!/bin/bash
 
-LAUNCHER_APPID="org.prismlauncher.PrismLauncher"
+LAUNCHER_APPID="io.github.tuxpepe1893.PrismaLauncher"
 
 svg2png() {
     input_file="$1"

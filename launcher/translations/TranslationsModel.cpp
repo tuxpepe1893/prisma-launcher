@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (c) 2022 flowln <flowlnlnln@gmail.com>
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -551,6 +552,10 @@ void TranslationsModel::downloadIndex()
     if (d->m_indexJob || d->m_downloadJob) {
         return;
     }
+    if (BuildConfig.TRANSLATION_FILES_URL.trimmed().isEmpty()) {
+        qDebug() << "Translations index URL is disabled; using built-in translations only.";
+        return;
+    }
     qDebug() << "Downloading Translations Index...";
     d->m_indexJob.reset(new NetJob("Translations Index", APPLICATION->network()));
     const MetaEntryPtr entry = APPLICATION->metacache()->resolveEntry("translations", "index_v2.json");
@@ -582,6 +587,9 @@ void TranslationsModel::updateLanguage(const QString& key)
 
 void TranslationsModel::downloadTranslation(const QString& key)
 {
+    if (BuildConfig.TRANSLATION_FILES_URL.trimmed().isEmpty()) {
+        return;
+    }
     if (d->m_downloadJob) {
         d->m_nextDownload = key;
         return;

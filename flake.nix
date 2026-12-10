@@ -1,27 +1,14 @@
 {
-  description = "A custom launcher for Minecraft that allows you to easily manage multiple installations of Minecraft at once (Fork of MultiMC)";
-
-  nixConfig = {
-    extra-substituters = [ "https://prismlauncher.cachix.org" ];
-    extra-trusted-public-keys = [
-      "prismlauncher.cachix.org-1:9/n/FGyABA2jLUVfY+DEp4hKds/rwO+SCOtbOkDzd+c="
-    ];
-  };
+  description = "An independent open-source launcher for the Horizon ecosystem (Fork of Prism Launcher)";
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-
-    libnbtplusplus = {
-      url = "github:PrismLauncher/libnbtplusplus";
-      flake = false;
-    };
   };
 
   outputs =
     {
       self,
       nixpkgs,
-      libnbtplusplus,
     }:
 
     let
@@ -92,7 +79,7 @@
           packages' = self.packages.${system};
 
           welcomeMessage = ''
-            Welcome to the Prism Launcher repository! 🌈
+            Welcome to the Prisma Launcher repository!
 
             We just set some things up for you. To get building, you can run:
 
@@ -102,11 +89,7 @@
             $ ninjaInstallPhase
             ```
 
-            Feel free to ask any questions in our Discord server or Matrix space:
-              - https://prismlauncher.org/discord
-              - https://matrix.to/#/#prismlauncher:matrix.org
-
-            And thanks for helping out :)
+            See https://github.com/tuxpepe1893/prisma-launcher for docs and issues.
           '';
 
           # Re-use our package wrapper to wrap our development environment
@@ -169,8 +152,6 @@
               echo "Sourcing ${qt-wrapper-env}"
               source ${qt-wrapper-env}
 
-              git submodule update --init --force
-
               if [ ! -f compile_commands.json ]; then
                 cmakeConfigurePhase
                 cd ..
@@ -195,10 +176,7 @@
         {
           prismlauncher-unwrapped = prev.callPackage ./nix/unwrapped.nix {
             inherit (llvm) stdenv;
-            inherit
-              libnbtplusplus
-              self
-              ;
+            inherit self;
           };
 
           prismlauncher = final.callPackage ./nix/wrapper.nix { };

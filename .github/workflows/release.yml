@@ -1,0 +1,279 @@
+name: Signed macOS Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to package and publish (e.g. v12.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-sign-macos:
+    name: Build & Sign (macOS FINDEAT)
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      zip_name: ${{ steps.meta.outputs.zip_name }}
+      sha256: ${{ steps.meta.outputs.sha256 }}
+    steps:
+      - name: Validate release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            release_tag="$INPUT_TAG"
+          else
+            release_tag="$REF_NAME"
+          fi
+          [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "ERROR: Invalid release tag '$release_tag' (expected vX.Y.Z)" >&2
+            exit 1
+          }
+          version="${release_tag#v}"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip_name=PrismaLauncher-${version}-macos-arm64.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Verify signing secrets are configured
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_P12_PASSWORD: ${{ secrets.MACOS_CERT_P12_PASSWORD }}
+        run: |
+          if [ -z "${MACOS_CERT_P12_BASE64:-}" ] || [ -z "${MACOS_CERT_P12_PASSWORD:-}" ]; then
+            echo "ERROR: MACOS_CERT_P12_BASE64 and MACOS_CERT_P12_PASSWORD secrets must be configured in repository Settings -> Secrets -> Actions. Refusing to publish an unsigned release." >&2
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ steps.meta.outputs.release_tag }}
+          persist-credentials: false
+
+      - name: Run Legal & Cask Audits
+        run: |
+          python3 scripts/legal_audit.py
+          ruby -c Casks/prisma-launcher.rb
+          python3 scripts/validate_cask.py --syntax-only
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install \
+            qtbase \
+            qtnetworkauth \
+            qtsvg \
+            qtimageformats \
+            extra-cmake-modules \
+            cmark \
+            qrencode \
+            tomlplusplus \
+            libarchive \
+            scdoc \
+            pkgconf \
+            ninja \
+            openjdk@17
+
+      - name: Run Unit Tests before signing
+        run: |
+          export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
+          export PKG_CONFIG_PATH="/opt/homebrew/opt/libarchive/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          export CMAKE_PREFIX_PATH="/opt/homebrew/opt/qtbase;/opt/homebrew/opt/qtnetworkauth;/opt/homebrew/opt/qtsvg;/opt/homebrew/opt/qtimageformats;/opt/homebrew/opt/libarchive;/opt/homebrew/opt/extra-cmake-modules;/opt/homebrew"
+          cmake -S . -B build-test -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
+            -DJava_JAVA_EXECUTABLE="$JAVA_HOME/bin/java" \
+            -DJava_JAVAC_EXECUTABLE="$JAVA_HOME/bin/javac" \
+            -DJava_JAR_EXECUTABLE="$JAVA_HOME/bin/jar"
+          cmake --build build-test --parallel
+          ctest --test-dir build-test --output-on-failure
+
+      - name: Import FINDEAT LTD Developer ID certificate into ephemeral keychain
+        env:
+          MACOS_CERT_P12_BASE64: ${{ secrets.MACOS_CERT_P12_BASE64 }}
+          MACOS_CERT_P12_PASSWORD: ${{ secrets.MACOS_CERT_P12_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/prisma-signing.keychain-db"
+          KEYCHAIN_PASS="$(openssl rand -hex 24)"
+          CERT_PATH="$RUNNER_TEMP/certificate.p12"
+
+          printf '%s' "$MACOS_CERT_P12_BASE64" | base64 --decode > "$CERT_PATH"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$CERT_PATH" -P "$MACOS_CERT_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          rm -f "$CERT_PATH"
+
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+      - name: Build, FINDEAT-sign, optional notarize, and package macOS app
+        env:
+          REQUIRE_FINDEAT_SIGN: "1"
+          SIGN_ID: ${{ secrets.MACOS_SIGN_IDENTITY || 'Developer ID Application: FINDEAT LTD (48R46AVQST)' }}
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+          APP_ARCH: arm64
+          APPLE_NOTARY_KEY_P8_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
+          APPLE_NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
+          APPLE_NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -n "${APPLE_NOTARY_KEY_P8_BASE64:-}" ] && [ -n "${APPLE_NOTARY_KEY_ID:-}" ] && [ -n "${APPLE_NOTARY_ISSUER_ID:-}" ]; then
+            export APPLE_NOTARY_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_NOTARY_KEY_ID}.p8"
+            printf '%s' "$APPLE_NOTARY_KEY_P8_BASE64" | base64 --decode > "$APPLE_NOTARY_KEY_PATH"
+            export NOTARIZE=1
+          elif [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_APP_SPECIFIC_PASSWORD:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ]; then
+            export NOTARIZE=1
+          else
+            export NOTARIZE=0
+            echo "Notarization secrets not configured; proceeding with Developer ID Application signature only."
+          fi
+
+          ./scripts/macos_package_sign.sh
+
+          sha="$(cut -d' ' -f1 "dist/${{ steps.meta.outputs.zip_name }}.sha256")"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Clean up ephemeral signing credentials
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/certificate.p12" "$RUNNER_TEMP"/AuthKey_*.p8 || true
+          if [ -n "${KEYCHAIN_PATH:-}" ] && [ -f "$KEYCHAIN_PATH" ]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
+          security list-keychains -d user -s login.keychain-db || true
+
+      - name: Upload signed macOS archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-archive
+          path: |
+            dist/${{ steps.meta.outputs.zip_name }}
+            dist/${{ steps.meta.outputs.zip_name }}.sha256
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Create GitHub Release
+    needs: build-and-sign-macos
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: release-archive
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build-and-sign-macos.outputs.release_tag }}
+          VERSION: ${{ needs.build-and-sign-macos.outputs.version }}
+          ZIP_NAME: ${{ needs.build-and-sign-macos.outputs.zip_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              "dist/${ZIP_NAME}" \
+              "dist/${ZIP_NAME}.sha256" \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              "dist/${ZIP_NAME}" \
+              "dist/${ZIP_NAME}.sha256" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Prisma Launcher ${VERSION}" \
+              --generate-notes \
+              --verify-tag
+          fi
+
+  update-cask:
+    name: Prepare Homebrew Cask Update
+    needs:
+      - build-and-sign-macos
+      - publish
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Update and validate Casks/prisma-launcher.rb
+        env:
+          VERSION: ${{ needs.build-and-sign-macos.outputs.version }}
+          SHA256: ${{ needs.build-and-sign-macos.outputs.sha256 }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          path = Path("Casks/prisma-launcher.rb")
+          text = path.read_text(encoding="utf-8")
+          text = re.sub(r'^  version "[^"]+"$', f'  version "{os.environ["VERSION"]}"', text, flags=re.MULTILINE)
+          text = re.sub(r'^  sha256 (?:"[0-9a-f]{64}"|:no_check)$', f'  sha256 "{os.environ["SHA256"]}"', text, flags=re.MULTILINE)
+          path.write_text(text, encoding="utf-8")
+          PY
+          ruby -c Casks/prisma-launcher.rb
+          python3 scripts/validate_cask.py
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: proposed-cask
+          path: Casks/prisma-launcher.rb
+
+      - name: Open Homebrew cask update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-and-sign-macos.outputs.version }}
+        run: |
+          if git diff --quiet Casks/prisma-launcher.rb; then
+            echo "Cask is already up to date for ${VERSION}."
+            exit 0
+          fi
+          branch="chore/cask-v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add Casks/prisma-launcher.rb
+          git commit -m "chore(cask): update prisma-launcher to ${VERSION}"
+          git push -f origin "$branch"
+          if ! gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$branch" \
+              --title "chore(cask): update prisma-launcher to ${VERSION}" \
+              --body "Updates \`Casks/prisma-launcher.rb\` for signed release \`v${VERSION}\`." || \
+              echo "NOTE: PR creation via Actions token unavailable; download proposed-cask artifact from this run."
+          fi

@@ -1,0 +1,13 @@
+name = "Example Mod B"
+filename = "example-mod-b-2.0.0.jar"
+side = "both"
+
+[download]
+url = "https://example.invalid/mods/example-mod-b-2.0.0.jar"
+hash-format = "murmur2"
+hash = "1234567890"
+
+[update]
+[update.curseforge]
+file-id = 200001
+project-id = 100001

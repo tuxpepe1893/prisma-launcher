@@ -1,3 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Prisma Launcher - Fork of Prism Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ */
+
 #include "VanillaInstanceCreationTask.h"
 
 #include <utility>
@@ -33,5 +43,5 @@ void VanillaCreationTask::executeTask()
         components->saveNow();
     }
 
-    downloadFiles(m_instance.get());
+    emitSucceeded();
 }

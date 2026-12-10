@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -54,7 +55,8 @@ QString getCreditsHtml()
     QString fileContent = QString::fromUtf8(dataFile.readAll());
     dataFile.close();
 
-    return fileContent.arg(QObject::tr("%1 Developers").arg(BuildConfig.LAUNCHER_DISPLAYNAME), QObject::tr("MultiMC Developers"),
+    return fileContent.arg(QObject::tr("%1 Contributors").arg(BuildConfig.LAUNCHER_DISPLAYNAME),
+                           QObject::tr("Upstream: Prism Launcher Developers"), QObject::tr("Upstream: MultiMC & PolyMC Developers"),
                            QObject::tr("With special thanks to"));
 }
 
@@ -117,7 +119,11 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
     QString urlText("<html><head/><body><p><a href=\"%1\">%1</a></p></body></html>");
     ui->urlLabel->setText(urlText.arg(BuildConfig.LAUNCHER_GIT));
 
-    ui->copyLabel->setText(BuildConfig.LAUNCHER_COPYRIGHT);
+    ui->copyLabel->setWordWrap(true);
+    ui->copyLabel->setText(
+        BuildConfig.LAUNCHER_COPYRIGHT + QStringLiteral("\n\n") +
+        tr("Licensed under the GNU General Public License v3.0 only (NO WARRANTY).\n"
+           "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT."));
 
     connect(ui->closeButton, &QPushButton::clicked, this, &AboutDialog::close);
 

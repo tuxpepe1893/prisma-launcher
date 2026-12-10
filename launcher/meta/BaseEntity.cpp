@@ -1,4 +1,5 @@
 /* Copyright 2015-2021 MultiMC Contributors
+ * Modified 2026 by Prisma Launcher Contributors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -58,11 +59,12 @@ namespace Meta {
 QUrl BaseEntity::url() const
 {
     auto* s = APPLICATION->settings();
-    QString metaOverride = s->get("MetaURLOverride").toString();
-    if (metaOverride.isEmpty()) {
-        return QUrl(BuildConfig.META_URL).resolved(localFilename());
+    const QString metaOverride = s->get("MetaURLOverride").toString().trimmed();
+    const QString base = metaOverride.isEmpty() ? BuildConfig.META_URL.trimmed() : metaOverride;
+    if (base.isEmpty()) {
+        return {};
     }
-    return QUrl(metaOverride).resolved(localFilename());
+    return QUrl(base).resolved(localFilename());
 }
 
 Task::Ptr BaseEntity::loadTask(Net::Mode loadType, bool forceReload)
@@ -144,6 +146,10 @@ void BaseEntityLoadTask::executeTask()
     }
     m_task.reset(new NetJob(QObject::tr("Download of meta file %1").arg(m_entity->localFilename()), APPLICATION->network()));
     auto url = m_entity->url();
+    if (!url.isValid() || url.isEmpty()) {
+        emitFailed(QObject::tr("Remote metadata server URL is disabled."));
+        return;
+    }
     auto entry = APPLICATION->metacache()->resolveEntry("meta", m_entity->localFilename());
     if (m_forceReload) {
         // clear validators so manual refreshes fetch a fresh body

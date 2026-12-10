@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (c) 2022 flowln <flowlnlnln@gmail.com>
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -27,13 +28,12 @@ class PackwizTest : public QObject {
     Q_OBJECT
 
    private slots:
-    // Files taken from https://github.com/packwiz/packwiz-example-pack
     void loadFromFile_Modrinth()
     {
         QString source = QFINDTESTDATA("testdata/Packwiz");
 
         QDir index_dir(source);
-        QString slug_mod("borderless-mining");
+        QString slug_mod("example-mod-a");
         QString file_name = slug_mod + ".pw.toml";
         QVERIFY(index_dir.entryList().contains(file_name));
 
@@ -41,19 +41,19 @@ class PackwizTest : public QObject {
 
         QVERIFY(metadata.isValid());
 
-        QCOMPARE(metadata.name, "Borderless Mining");
-        QCOMPARE(metadata.filename, "borderless-mining-1.1.1+1.18.jar");
+        QCOMPARE(metadata.name, "Example Mod A");
+        QCOMPARE(metadata.filename, "example-mod-a-1.0.0.jar");
         QCOMPARE(metadata.side, ModPlatform::SideType::ClientSide);
 
-        QCOMPARE(metadata.url, QUrl("https://cdn.modrinth.com/data/kYq5qkSL/versions/1.1.1+1.18/borderless-mining-1.1.1+1.18.jar"));
+        QCOMPARE(metadata.url, QUrl("https://example.invalid/mods/example-mod-a-1.0.0.jar"));
         QCOMPARE(metadata.hashFormat, "sha512");
         QCOMPARE(metadata.hash,
-                 "c8fe6e15ddea32668822dddb26e1851e5f03834be4bcb2eff9c0da7fdc086a9b6cead78e31a44d3bc66335cba11144ee0337c6d5346f1ba6362306449"
-                 "9b3188d");
+                 "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                 "aaaaaa");
 
         QCOMPARE(metadata.provider, ModPlatform::ResourceProvider::MODRINTH);
-        QCOMPARE(metadata.version(), "ug2qKTPR");
-        QCOMPARE(metadata.modId(), "kYq5qkSL");
+        QCOMPARE(metadata.version(), "VerA0001");
+        QCOMPARE(metadata.modId(), "ExModA01");
     }
 
     void loadFromFile_Curseforge()
@@ -61,7 +61,7 @@ class PackwizTest : public QObject {
         QString source = QFINDTESTDATA("testdata/Packwiz");
 
         QDir index_dir(source);
-        QString name_mod("screenshot-to-clipboard-fabric.pw.toml");
+        QString name_mod("example-mod-b.pw.toml");
         QVERIFY(index_dir.entryList().contains(name_mod));
 
         // Try without the .pw.toml at the end
@@ -71,17 +71,17 @@ class PackwizTest : public QObject {
 
         QVERIFY(metadata.isValid());
 
-        QCOMPARE(metadata.name, "Screenshot to Clipboard (Fabric)");
-        QCOMPARE(metadata.filename, "screenshot-to-clipboard-1.0.7-fabric.jar");
+        QCOMPARE(metadata.name, "Example Mod B");
+        QCOMPARE(metadata.filename, "example-mod-b-2.0.0.jar");
         QCOMPARE(metadata.side, ModPlatform::SideType::UniversalSide);
 
-        QCOMPARE(metadata.url, QUrl("https://edge.forgecdn.net/files/3509/43/screenshot-to-clipboard-1.0.7-fabric.jar"));
+        QCOMPARE(metadata.url, QUrl("https://example.invalid/mods/example-mod-b-2.0.0.jar"));
         QCOMPARE(metadata.hashFormat, "murmur2");
-        QCOMPARE(metadata.hash, "1781245820");
+        QCOMPARE(metadata.hash, "1234567890");
 
         QCOMPARE(metadata.provider, ModPlatform::ResourceProvider::FLAME);
-        QCOMPARE(metadata.fileId, 3509043);
-        QCOMPARE(metadata.projectId, 327154);
+        QCOMPARE(metadata.fileId, 200001);
+        QCOMPARE(metadata.projectId, 100001);
     }
 };
 

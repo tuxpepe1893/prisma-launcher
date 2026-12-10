@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Crystal</title>
+  <polygon points="32,4 54,22 44,58 20,58 10,22" fill="#0ea5e9"/>
+  <polygon points="32,4 54,22 32,32 10,22" fill="#38bdf8"/>
+  <polygon points="32,32 54,22 44,58 32,58" fill="#0284c7"/>
+  <polygon points="32,12 43,22 32,48 21,22" fill="#bae6fd" fill-opacity="0.55"/>
+</svg>

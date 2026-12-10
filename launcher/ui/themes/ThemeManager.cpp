@@ -1,5 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /*
+ *  Prisma Launcher - Horizon-native Minecraft Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
+ *  Modified in 2026 by Prisma Launcher Contributors for Horizon support.
+ *
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2024 Tayou <git@tayou.org>
  *  Copyright (C) 2023 TheKodeToad <TheKodeToad@proton.me>
@@ -21,10 +25,12 @@
 #include <QApplication>
 #include <QDir>
 #include <QDirListing>
+#include <QGuiApplication>
 #include <QIcon>
 #include <QImageReader>
 #include <QStyle>
 #include <QStyleFactory>
+#include <QStyleHints>
 #include "Result.h"
 #include "ui/themes/BrightTheme.h"
 #include "ui/themes/CatPack.h"
@@ -255,6 +261,13 @@ void ThemeManager::setIconTheme(const QString& name)
 {
     if (!m_icons.contains(name)) {
         themeWarningLog() << "Tried to set invalid icon theme:" << name;
+        const bool darkMode = QGuiApplication::styleHints()->colorScheme() == Qt::ColorScheme::Dark;
+        const QString fallback = darkMode ? QStringLiteral("breeze_dark") : QStringLiteral("breeze_light");
+        if (m_icons.contains(fallback)) {
+            QIcon::setThemeName(fallback);
+        } else if (!m_icons.empty()) {
+            QIcon::setThemeName(m_icons.begin()->first);
+        }
         return;
     }
 
@@ -300,6 +313,9 @@ QString ThemeManager::getCatPack(const QString& catName)
     }
     themeWarningLog() << "Tried to get invalid catPack:" << catName;
 
+    if (m_catPacks.empty()) {
+        return {};
+    }
     return m_catPacks.begin()->second->path();
 }
 
@@ -316,13 +332,6 @@ QString ThemeManager::addCatPack(std::unique_ptr<CatPack> catPack)
 
 void ThemeManager::initializeCatPacks()
 {
-    QList<std::pair<QString, QString>> defaultCats{ { "kitteh", QObject::tr("Background Cat (from MultiMC)") },
-                                                    { "rory", QObject::tr("Rory ID 11 (drawn by Ashtaka)") },
-                                                    { "rory-flat", QObject::tr("Rory ID 11 (flat edition, drawn by Ashtaka)") },
-                                                    { "teawie", QObject::tr("Teawie (drawn by SympathyTea)") } };
-    for (const auto& [id, name] : defaultCats) {
-        addCatPack(std::unique_ptr<CatPack>(new BasicCatPack(id, name)));
-    }
     if (!m_catPacksFolder.mkpath(".")) {
         themeWarningLog() << "Couldn't create catpacks folder";
     }

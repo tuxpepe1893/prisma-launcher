@@ -4,6 +4,7 @@
  *  Copyright (c) 2022 Jamie Mansfield <jmansfield@cadixdev.org>
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
  *  Copyright (C) 2022 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -284,6 +285,9 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
 
     ui->setupUi(this);
     ui->toolBar->insertSpacer(ui->actionView_Folder);
+    if (BuildConfig.IMGUR_CLIENT_ID.isEmpty()) {
+        ui->actionUpload->setVisible(false);
+    }
 
     ui->listView->setIconSize(QSize(128, 128));
     ui->listView->setGridSize(QSize(192, 160));
@@ -400,6 +404,11 @@ void ScreenshotsPage::on_actionView_Folder_triggered() const
 
 void ScreenshotsPage::on_actionUpload_triggered()
 {
+    if (BuildConfig.IMGUR_CLIENT_ID.isEmpty()) {
+        QMessageBox::information(this, tr("Imgur Upload Disabled"),
+                                 tr("Screenshot uploading requires configuring an Imgur API client ID at build time."));
+        return;
+    }
     auto selection = ui->listView->selectionModel()->selectedIndexes();
     if (selection.isEmpty()) {
         return;

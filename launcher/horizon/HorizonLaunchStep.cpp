@@ -1,10 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /*
- *  Prism Launcher - Minecraft Launcher (Horizon Edition)
+ *  Prisma Launcher - Fork of Prism Launcher
+ *  Copyright (C) 2026 Prisma Launcher Contributors
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 #include "HorizonLaunchStep.h"
@@ -15,6 +24,7 @@
 #include "FileSystem.h"
 #include "launch/LaunchTask.h"
 #include "minecraft/MinecraftInstance.h"
+#include "minecraft/auth/AccountList.h"
 
 #if defined(Q_OS_LINUX) && defined(ENABLE_GAMEMODE)
 #include "gamemode_client.h"
@@ -86,20 +96,21 @@ void HorizonLaunchStep::executeTask()
         }
     }
 
-    const bool hasMsaSession = m_session && m_session->launchMode == LaunchMode::Normal &&
-                               m_session->user_type.compare(QStringLiteral("msa"), Qt::CaseInsensitive) == 0 &&
-                               !m_session->access_token.isEmpty();
+    const bool hasVerifiedOwner = APPLICATION && APPLICATION->accounts() && APPLICATION->accounts()->anyAccountIsValid();
+    const SessionAuthorizationResult auth = authorizeLaunchSession(m_session, hasVerifiedOwner, m_ctx->clientApi);
+    if (!auth.allowed) {
+        emit logLine(auth.errorMessage, MessageLevel::Fatal);
+        emitFailed(auth.errorMessage);
+        return;
+    }
 
-    if (hasMsaSession && m_ctx->clientApi.hasOption(QStringLiteral("--session-stdin"))) {
+    if (auth.useOnlineSessionStdin) {
         params.useSessionStdin = true;
         m_sendSessionStdin = true;
-    } else if (m_ctx->clientApi.hasOption(QStringLiteral("--developer-single-player"))) {
+    } else if (auth.useOfflineSinglePlayer) {
         params.developerSinglePlayer = true;
-        emit logLine(tr("No online Microsoft account session; launching Horizon in account-free single-player mode (--developer-single-player)."),
-                     MessageLevel::Warning);
-    } else {
-        emit logLine(tr("Warning: launching Horizon without an online Microsoft account session; online-mode servers will reject the player."),
-                     MessageLevel::Warning);
+        emit logLine(tr("Launching Horizon in authorized offline single-player mode (--developer-single-player)."),
+                     MessageLevel::Launcher);
     }
 
     QStringList args = buildClientArguments(m_ctx->clientApi, params);

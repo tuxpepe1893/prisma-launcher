@@ -3,48 +3,44 @@
     <qresource prefix="/icons/multimc">
         <file>index.theme</file>
 
-        <!-- REDDIT logo icon, needs reddit license! -->
-
-        <!-- launcher settings page -->
+        <!-- Prisma Launcher branding & original geometric icons (GPL-3.0-only) -->
         <file>scalable/launcher.svg</file>
-
-        <!-- technic logo icon -->
-
-        <!-- ATLauncher logo icon (and related bits) -->
-
-        <!-- Modrinth logo icon -->
-
-        <!-- A proxy icon. Our own. SSSsss -->
-        <file>scalable/proxy.svg</file>
-
-        <!-- A free language icon. http://www.languageicon.org/ -->
-        <file>scalable/language.svg</file>
-
-        <!-- Java icon. From Oracle, fixed because it was derpy. -->
         <file>scalable/java.svg</file>
+        <file>16x16/minecraft.png</file>
+        <file>24x24/minecraft.png</file>
+        <file>32x32/minecraft.png</file>
+        <file>48x48/minecraft.png</file>
+        <file>256x256/minecraft.png</file>
+        <file>128x128/unknown_server.png</file>
+        <file>scalable/instances/prisma.svg</file>
+        <file>scalable/instances/crystal.svg</file>
+        <file>scalable/instances/compass.svg</file>
+        <file>scalable/instances/spark.svg</file>
 
-        <!-- Star, LGPL3, Oxygen icons.-->
+        <!-- KDE Breeze icons (LGPL-3.0-or-later) -->
+        <file>scalable/proxy.svg</file>
+        <file>scalable/language.svg</file>
+        <file>scalable/screenshots.svg</file>
+        <file>scalable/copy.svg</file>
+        <file>scalable/help.svg</file>
+        <file>scalable/news.svg</file>
+        <file>scalable/shaderpacks.svg</file>
+
+        <!-- Star, Oxygen icons (LGPL-3.0-or-later). -->
         <file>16x16/star.png</file>
         <file>24x24/star.png</file>
         <file>32x32/star.png</file>
         <file>48x48/star.png</file>
         <file>64x64/star.png</file>
 
-        <!-- "folder-remote", LGPL3, Oxygen icons. Used for the worlds folder-->
+        <!-- "folder-remote", Oxygen icons (LGPL-3.0-or-later). Used for the worlds folder -->
         <file>16x16/worlds.png</file>
         <file>22x22/worlds.png</file>
         <file>32x32/worlds.png</file>
         <file>48x48/worlds.png</file>
         <file>64x64/worlds.png</file>
 
-        <!-- Minecraft icon. Source: http://www.minecraftforum.net/forums/show-your-creation/fan-art/1574882-icon-better-minecraft-icon -->
-        <file>16x16/minecraft.png</file>
-        <file>24x24/minecraft.png</file>
-        <file>32x32/minecraft.png</file>
-        <file>48x48/minecraft.png</file>
-        <file>256x256/minecraft.png</file>
-
-        <!-- Report bug. Our own. -->
+        <!-- Report bug (MultiMC Contributors, Apache-2.0 / GPL-3.0-only). -->
         <file>scalable/bug.svg</file>
         <file>16x16/bug.png</file>
         <file>22x22/bug.png</file>
@@ -52,27 +48,10 @@
         <file>48x48/bug.png</file>
         <file>64x64/bug.png</file>
 
-        <!-- Screenshots. Our own. -->
-        <!-- frame is adapted and simplified from http://www.wpclipart.com/page_frames/picture_frames/golden_picture_frame.png.html -->
-        <file>16x16/screenshots.png</file>
-        <file>22x22/screenshots.png</file>
-        <file>32x32/screenshots.png</file>
-        <file>48x48/screenshots.png</file>
-        <file>64x64/screenshots.png</file>
-        <file>scalable/screenshots.svg</file>
-
         <file>scalable/custom-commands.svg</file>
         <file>scalable/datapacks.svg</file>
 
-        <!-- The cat button. Freeware, http://findicons.com/icon/73096/black_cat -->
-        <file>16x16/cat.png</file>
-        <file>22x22/cat.png</file>
-        <file>24x24/cat.png</file>
-        <file>32x32/cat.png</file>
-        <file>48x48/cat.png</file>
-        <file>64x64/cat.png</file>
-
-        <!-- Show mods folder. LGPL3 http://openiconlibrary.sourceforge.net/gallery2/?./Icons/places/oxygen-style/folder-favorites.png -->
+        <!-- Show mods folder, Oxygen icons (LGPL-3.0-or-later). -->
         <file>scalable/centralmods.svg</file>
         <file>16x16/centralmods.png</file>
         <file>22x22/centralmods.png</file>
@@ -80,29 +59,7 @@
         <file>48x48/centralmods.png</file>
         <file>64x64/centralmods.png</file>
 
-        <!-- copy instance. CC-BY-SA 3.0, http://openiconlibrary.sourceforge.net/gallery2/?./Icons/actions/edit-copy-6.png -->
-        <file>16x16/copy.png</file>
-        <file>22x22/copy.png</file>
-        <file>32x32/copy.png</file>
-        <file>48x48/copy.png</file>
-        <file>64x64/copy.png</file>
-
-        <!-- Help. CC-BY-SA 3.0, http://openiconlibrary.sourceforge.net/gallery2/?./Icons/actions/help.png -->
-        <file>16x16/help.png</file>
-        <file>22x22/help.png</file>
-        <file>32x32/help.png</file>
-        <file>48x48/help.png</file>
-        <file>64x64/help.png</file>
-
-        <!-- Open news. Our own. -->
-        <file>scalable/news.svg</file>
-        <file>16x16/news.png</file>
-        <file>22x22/news.png</file>
-        <file>32x32/news.png</file>
-        <file>48x48/news.png</file>
-        <file>64x64/news.png</file>
-
-        <!-- Bad status. Our own. -->
+        <!-- Status indicators (MultiMC Contributors, Apache-2.0 / GPL-3.0-only). -->
         <file>16x16/status-bad.png</file>
         <file>24x24/status-bad.png</file>
         <file>22x22/status-bad.png</file>
@@ -110,7 +67,6 @@
         <file>48x48/status-bad.png</file>
         <file>64x64/status-bad.png</file>
 
-        <!-- Good status. Our own. -->
         <file>16x16/status-good.png</file>
         <file>24x24/status-good.png</file>
         <file>22x22/status-good.png</file>
@@ -118,7 +74,6 @@
         <file>48x48/status-good.png</file>
         <file>64x64/status-good.png</file>
 
-        <!-- Yellow status. Whatever that means... Our own. -->
         <file>16x16/status-yellow.png</file>
         <file>24x24/status-yellow.png</file>
         <file>22x22/status-yellow.png</file>
@@ -126,7 +81,6 @@
         <file>48x48/status-yellow.png</file>
         <file>64x64/status-yellow.png</file>
 
-        <!-- A status icon for things that are in progress/running... Our own. -->
         <file>16x16/status-running.png</file>
         <file>24x24/status-running.png</file>
         <file>22x22/status-running.png</file>
@@ -135,35 +89,32 @@
         <file>64x64/status-running.png</file>
         <file>scalable/status-running.svg</file>
 
-        <!-- Plugin (blue recolor), LGPL3, Oxygen icons. -->
+        <!-- Plugin (blue recolor), Oxygen icons (LGPL-3.0-or-later). -->
         <file>16x16/loadermods.png</file>
         <file>24x24/loadermods.png</file>
         <file>32x32/loadermods.png</file>
         <file>64x64/loadermods.png</file>
 
-        <!-- Plugin (green original), LGPL3, Oxygen icons. -->
+        <!-- Plugin (green original), Oxygen icons (LGPL-3.0-or-later). -->
         <file>16x16/coremods.png</file>
         <file>24x24/coremods.png</file>
         <file>32x32/coremods.png</file>
         <file>64x64/coremods.png</file>
 
-        <!-- Resource packs, LGPL3, Oxygen icons. -->
+        <!-- Resource packs, Oxygen icons (LGPL-3.0-or-later). -->
         <file>16x16/resourcepacks.png</file>
         <file>24x24/resourcepacks.png</file>
         <file>32x32/resourcepacks.png</file>
         <file>64x64/resourcepacks.png</file>
 
-        <!-- Resource packs, CC-BY-SA 3.0, Oxygen icons. -->
-        <file>128x128/shaderpacks.png</file>
-
-        <!-- Refresh, LGPL3, Oxygen icons. -->
+        <!-- Refresh, Oxygen icons (LGPL-3.0-or-later). -->
         <file>16x16/refresh.png</file>
         <file>22x22/refresh.png</file>
         <file>32x32/refresh.png</file>
         <file>48x48/refresh.png</file>
         <file>64x64/refresh.png</file>
 
-        <!-- Settings, LGPL-2.1, http://openiconlibrary.sourceforge.net/gallery2/?./Icons/apps/system-settings-3.png -->
+        <!-- Settings, system-settings-3 (LGPL-2.1-or-later). -->
         <file>16x16/settings.png</file>
         <file>22x22/settings.png</file>
         <file>32x32/settings.png</file>
@@ -189,7 +140,7 @@
         <file>64x64/status-linked.png</file>
         <file>scalable/status-linked.svg</file>
 
-        <!-- View folder. CC-BY-SA 3.0, http://openiconlibrary.sourceforge.net/gallery2/?./Icons/actions/document-open-folder.png -->
+        <!-- View folder, Oxygen icons (elected under LGPL-2.1-or-later / LGPL-3.0-or-later). -->
         <file>scalable/viewfolder.svg</file>
         <file>16x16/viewfolder.png</file>
         <file>22x22/viewfolder.png</file>
@@ -197,63 +148,30 @@
         <file>48x48/viewfolder.png</file>
         <file>64x64/viewfolder.png</file>
 
-        <!-- Default minecraft skin, desaturated, cutout of head, Mojang -->
+        <!-- Generic account placeholder silhouette (GPL-3.0-only) -->
         <file>8x8/noaccount.png</file>
         <file>16x16/noaccount.png</file>
         <file>24x24/noaccount.png</file>
         <file>32x32/noaccount.png</file>
         <file>48x48/noaccount.png</file>
 
-        <!-- and the same again. TODO: make a nice accounts icon -->
         <file alias="8x8/accounts.png">8x8/noaccount.png</file>
         <file alias="16x16/accounts.png">16x16/noaccount.png</file>
         <file alias="24x24/accounts.png">24x24/noaccount.png</file>
         <file alias="32x32/accounts.png">32x32/noaccount.png</file>
         <file alias="48x48/accounts.png">48x48/noaccount.png</file>
 
-        <!-- Log file, LGPL, http://www.iconarchive.com/show/crystal-clear-icons-by-everaldo/Mimetype-text-icon.html -->
+        <!-- Log file, Crystal Clear icons by Everaldo Coelho (LGPL-2.1-or-later) -->
         <file>16x16/log.png</file>
         <file>24x24/log.png</file>
         <file>32x32/log.png</file>
         <file>48x48/log.png</file>
         <file>64x64/log.png</file>
 
-        <!-- placeholder for minecraft servers -->
-        <file>128x128/unknown_server.png</file>
-
-        <!-- placeholder when loading screenshot images -->
+        <!-- Generic camera silhouette placeholder when loading screenshot images (MultiMC Contributors, Apache-2.0 / GPL-3.0-only) -->
         <file>scalable/screenshot-placeholder.svg</file>
 
-        <!-- matrix logo -->
-
-        <!-- discord logo icon thing. from discord. traced from bitmap -->
-
-        <!-- flat instance icons CC BY-SA 4.0, Santiago Cézar -->
-        <file>scalable/instances/prisma.svg</file>
-        <file>scalable/instances/flame.svg</file>
-        <file>scalable/instances/gear.svg</file>
-        <file>scalable/instances/magitech.svg</file>
-
-
-        <!-- instance icons -->
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        <!-- delete, tag, rename, shortcut, about, new, checkupdate and server LGPL3, Oxygen icons.-->
+        <!-- Oxygen icons (LGPL-3.0-or-later). -->
         <file>scalable/delete.svg</file>
         <file>scalable/tag.svg</file>
         <file>scalable/rename.svg</file>
@@ -265,9 +183,5 @@
         <file>scalable/about.svg</file>
         <file>scalable/new.svg</file>
         <file>scalable/checkupdate.svg</file>
-
-
-        <!-- java providers -->
-
     </qresource>
 </RCC>

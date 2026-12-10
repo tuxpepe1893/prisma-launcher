@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -111,7 +112,7 @@ class LibraryTest : public QObject {
     void test_legacy_url_local_override()
     {
         RuntimeContext r = dummyContext();
-        Library test("com.paulscode:codecwav:20101023");
+        Library test("com.example:examplelib:1.0.0");
         QCOMPARE(test.isNative(), false);
         QStringList failedFiles;
         test.setHint("local");
@@ -122,7 +123,7 @@ class LibraryTest : public QObject {
 
         QStringList jar, native, native32, native64;
         test.getApplicableFiles(r, jar, native, native32, native64, QFINDTESTDATA("testdata/Libraries"));
-        QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/codecwav-20101023.jar")).absoluteFilePath() });
+        QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/examplelib-1.0.0.jar")).absoluteFilePath() });
         QCOMPARE(native, {});
         QCOMPARE(native32, {});
         QCOMPARE(native64, {});
@@ -234,7 +235,7 @@ class LibraryTest : public QObject {
         {
             QStringList jar, native, native32, native64;
             test.value()->getApplicableFiles(r, jar, native, native32, native64, QString());
-            QCOMPARE(jar, getStorage("com/paulscode/codecwav/20101023/codecwav-20101023.jar"));
+            QCOMPARE(jar, getStorage("com/example/examplelib/1.0.0/examplelib-1.0.0.jar"));
             QCOMPARE(native, {});
             QCOMPARE(native32, {});
             QCOMPARE(native64, {});
@@ -245,14 +246,14 @@ class LibraryTest : public QObject {
             auto dls = test.value()->getDownloads(r, cache.get(), failedFiles, QString());
             QCOMPARE(dls.size(), 1);
             QCOMPARE(failedFiles, {});
-            QCOMPARE(dls[0]->url(), QUrl("https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023.jar"));
+            QCOMPARE(dls[0]->url(), QUrl("https://example.invalid/libs/com/example/examplelib/1.0.0/examplelib-1.0.0.jar"));
         }
         r.system = "osx";
         test.value()->setHint("local");
         {
             QStringList jar, native, native32, native64;
             test.value()->getApplicableFiles(r, jar, native, native32, native64, QFINDTESTDATA("testdata/Libraries"));
-            QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/codecwav-20101023.jar")).absoluteFilePath() });
+            QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/examplelib-1.0.0.jar")).absoluteFilePath() });
             QCOMPARE(native, {});
             QCOMPARE(native32, {});
             QCOMPARE(native64, {});
@@ -274,7 +275,7 @@ class LibraryTest : public QObject {
         {
             QStringList jar, native, native32, native64;
             test.value()->getApplicableFiles(r, jar, native, native32, native64, QFINDTESTDATA("testdata/Libraries"));
-            QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/codecwav-20101023.jar")).absoluteFilePath() });
+            QCOMPARE(jar, { QFileInfo(QFINDTESTDATA("testdata/Libraries/examplelib-1.0.0.jar")).absoluteFilePath() });
             QCOMPARE(native, {});
             QCOMPARE(native32, {});
             QCOMPARE(native64, {});
@@ -295,16 +296,15 @@ class LibraryTest : public QObject {
         QStringList jar, native, native32, native64;
         test.value()->getApplicableFiles(r, jar, native, native32, native64, QString());
         QCOMPARE(jar, QStringList());
-        QCOMPARE(native,
-                 getStorage("org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar"));
+        QCOMPARE(native, getStorage("org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-osx.jar"));
         QCOMPARE(native32, {});
         QCOMPARE(native64, {});
         QStringList failedFiles;
         auto dls = test.value()->getDownloads(r, cache.get(), failedFiles, QString());
         QCOMPARE(dls.size(), 1);
         QCOMPARE(failedFiles, {});
-        QCOMPARE(dls[0]->url(), QUrl("https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/"
-                                     "lwjgl-platform-2.9.4-nightly-20150209-natives-osx.jar"));
+        QCOMPARE(dls[0]->url(),
+                 QUrl("https://example.invalid/libs/org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-osx.jar"));
     }
     void test_onenine_native_arch()
     {
@@ -315,16 +315,16 @@ class LibraryTest : public QObject {
         test.value()->getApplicableFiles(r, jar, native, native32, native64, QString());
         QCOMPARE(jar, {});
         QCOMPARE(native, {});
-        QCOMPARE(native32, getStorage("tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar"));
-        QCOMPARE(native64, getStorage("tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar"));
+        QCOMPARE(native32, getStorage("org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar"));
+        QCOMPARE(native64, getStorage("org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar"));
         QStringList failedFiles;
         auto dls = test.value()->getDownloads(r, cache.get(), failedFiles, QString());
         QCOMPARE(dls.size(), 2);
         QCOMPARE(failedFiles, {});
         QCOMPARE(dls[0]->url(),
-                 QUrl("https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-32.jar"));
+                 QUrl("https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar"));
         QCOMPARE(dls[1]->url(),
-                 QUrl("https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar"));
+                 QUrl("https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar"));
     }
 
    private:

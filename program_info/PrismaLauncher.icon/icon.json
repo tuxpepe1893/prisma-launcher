@@ -1,16 +1,16 @@
 {
   "color-space-for-untagged-svg-colors": "display-p3",
   "fill": {
-    "solid": "extended-gray:1.00000,1.00000"
+    "solid": "extended-srgb:0.07059,0.06275,0.10196,1.00000"
   },
   "groups": [
     {
       "layers": [
         {
-          "image-name": "redstone.svg",
-          "name": "redstone",
+          "image-name": "prism_emblem.svg",
+          "name": "prism_emblem",
           "position": {
-            "scale": 1.0,
+            "scale": 0.92,
             "translation-in-points": [
               0,
               0

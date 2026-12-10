@@ -3,6 +3,7 @@
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
  *  Copyright (C) 2023 TheKodeToad <TheKodeToad@proton.me>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -100,9 +101,6 @@ class MinecraftInstance : public BaseInstance {
 
     // where the instance-local libraries should be
     QString getLocalLibraryPath() const;
-
-    /** Returns whether the instance, with its version, has support for demo mode. */
-    bool supportsDemo() const;
 
     void updateRuntimeContext() override;
 
