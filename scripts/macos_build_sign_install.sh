@@ -4,8 +4,11 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
 
-SIGN_ID="${SIGN_ID:-Developer ID Application: FINDEAT LTD (48R46AVQST)}"
+SIGN_ID="${SIGN_ID:--}"
 ENTITLEMENTS="$ROOT_DIR/program_info/App.entitlements"
+if [ "$SIGN_ID" = "-" ]; then
+  ENTITLEMENTS="$ROOT_DIR/program_info/AdhocSignedApp.entitlements"
+fi
 BUILD_DIR="$ROOT_DIR/build-release"
 INSTALL_DIR="$ROOT_DIR/install"
 APP="$INSTALL_DIR/Prisma Launcher.app"
@@ -30,9 +33,9 @@ cmake --build "$BUILD_DIR" --parallel
 rm -rf "$INSTALL_DIR"
 cmake --install "$BUILD_DIR"
 
-rm -f "$INSTALL_DIR/PrismLauncher.app/Contents/MacOS/"*.dylib
-mv "$INSTALL_DIR/PrismLauncher.app" "$APP"
-chmod +x "$APP/Contents/MacOS/prismlauncher"
+rm -f "$INSTALL_DIR/PrismaLauncher.app/Contents/MacOS/"*.dylib
+mv "$INSTALL_DIR/PrismaLauncher.app" "$APP"
+chmod +x "$APP/Contents/MacOS/prismalauncher"
 
 # Recursively bundle and rewrite any remaining /opt/homebrew Mach-O references
 python3 - "$APP" <<'PY'
@@ -118,7 +121,7 @@ for jar in "$APP"/Contents/MacOS/jars/*.jar; do
   [ -f "$jar" ] && codesign --force --timestamp --sign "$SIGN_ID" "$jar"
 done
 
-codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" "$APP/Contents/MacOS/prismlauncher"
+codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" "$APP/Contents/MacOS/prismalauncher"
 codesign --force --options runtime --timestamp --entitlements "$ENTITLEMENTS" --sign "$SIGN_ID" "$APP"
 
 codesign --verify --deep --strict "$APP"

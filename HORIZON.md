@@ -1,6 +1,6 @@
-# Prism Launcher — Horizon Edition
+# Prisma Launcher — Horizon Edition
 
-This private fork of **Prism Launcher** replaces the default Java Minecraft launch pipeline with **[Horizon](https://playhorizon.dev/)** (`horizon-rust/horizon`), an open-source rewrite of **Minecraft: Java Edition 26.3** in Rust.
+This open-source fork of **Prism Launcher** replaces the default Java Minecraft launch pipeline with **[Horizon](https://playhorizon.dev/)** (`horizon-rust/horizon`), an open-source rewrite of **Minecraft: Java Edition 26.3** in Rust.
 
 ## How It Works
 
@@ -24,7 +24,7 @@ This fork removes Java Minecraft launching, Java mod loaders (Forge/NeoForge/Fab
 - **Global Settings → Horizon**: Configure Horizon release tag (`nightly`), auto-update, or custom build / prepared resources folders.
 - **Instance → Horizon Mods**: Manage `.hmod` mods in `horizon-mods/` and `horizon-mods.txt`, with direct access to `https://playhorizon.dev/mods`.
 - **Instance → Horizon**: Override release tag, auto-update, or custom paths per instance.
-- **macOS Packaging & Signing**: Run `./scripts/macos_build_sign_install.sh` to build Release, bundle Qt/Homebrew dependencies, sign with `Developer ID Application: FINDEAT LTD (48R46AVQST)`, verify, and install to `/Applications/Prism Launcher.app`.
+- **macOS Packaging & Signing**: Run `./scripts/macos_build_sign_install.sh` to build Release, bundle Qt/Homebrew dependencies, sign (ad-hoc by default, or pass `SIGN_ID="..."` for Developer ID signing), verify, and install to `/Applications/Prisma Launcher.app`.
 
 ## Building on macOS (Apple Silicon)
 

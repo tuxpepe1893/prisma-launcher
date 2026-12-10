@@ -1,3 +1,24 @@
+## Prisma Launcher
+
+     Prisma Launcher - Horizon-native Minecraft Launcher
+     Copyright (C) 2026 Prisma Launcher Contributors
+
+     This program is a modified fork of Prism Launcher (itself a fork of PolyMC
+     and MultiMC), modified in 2026 to target the Horizon ecosystem and rebranded
+     as Prisma Launcher in compliance with GNU GPL v3 Section 5(a).
+
+     This program is free software: you can redistribute it and/or modify
+     it under the terms of the GNU General Public License as published by
+     the Free Software Foundation, version 3.
+
+     This program is distributed in the hope that it will be useful,
+     but WITHOUT ANY WARRANTY; without even the implied warranty of
+     MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+     GNU General Public License for more details.
+
+     You should have received a copy of the GNU General Public License
+     along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
 ## Prism Launcher
 
      Prism Launcher - Minecraft Launcher
@@ -420,3 +441,23 @@
     HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF
     CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
     OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Qt SingleApplication / LocalPeer (`libraries/LocalPeer`)
+
+    Copyright (C) 2013 Digia Plc and/or its subsidiary(-ies).
+    Licensed under the BSD-3-Clause License. See `libraries/LocalPeer/src/LocalPeer.cpp`.
+
+## qdcss (`libraries/qdcss`)
+
+    Translated from NilLoader. Licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+    See `libraries/qdcss/LICENSE`.
+
+## MurmurHash2 (`libraries/murmur2`)
+
+    MurmurHash2 was written by Austin Appleby and is placed in the public domain.
+    See `libraries/murmur2/src/MurmurHash2.cpp`.
+
+## Qt Shaders (`launcher/resources/shaders`)
+
+    Copyright (C) 2024 The Qt Company Ltd.
+    SPDX-License-Identifier: LicenseRef-Qt-Commercial OR BSD-3-Clause

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>@Launcher_AppID@</id>
+  <name>Prisma Launcher</name>
+  <summary>Open-source Horizon-native Minecraft launcher</summary>
+  <developer id="org.prismalauncher">
+    <name>Prisma Launcher Contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Prisma Launcher is an open-source launcher for the Horizon Minecraft ecosystem, forked from Prism Launcher.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Native Horizon build management and resource preparation</li>
+      <li>Manage Horizon mods (.hmod), worlds, and shaderpacks per instance</li>
+      <li>See logs and crash reports through a clean dashboard</li>
+      <li>Isolate instances to keep everything clean</li>
+    </ul>
+  </description>
+  <releases>
+    <release version="@Launcher_VERSION_NAME@" date="@Launcher_BUILD_TIMESTAMP@"></release>
+  </releases>
+  <url type="homepage">https://github.com/tuxpepe1893/prisma-launcher</url>
+  <url type="bugtracker">https://github.com/tuxpepe1893/prisma-launcher/issues</url>
+  <url type="vcs-browser">https://github.com/tuxpepe1893/prisma-launcher</url>
+  <url type="contribute">https://github.com/tuxpepe1893/prisma-launcher/blob/main/CONTRIBUTING.md</url>
+  <content_rating type="oars-1.1">
+    <content_attribute id="violence-fantasy">moderate</content_attribute>
+    <content_attribute id="social-chat">intense</content_attribute>
+  </content_rating>
+  <launchable type="desktop-id">@Launcher_AppID@.desktop</launchable>
+</component>

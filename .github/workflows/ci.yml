@@ -1,0 +1,68 @@
+name: CI (macOS)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    name: Build & Test (macOS)
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install \
+            qtbase \
+            qtnetworkauth \
+            qtsvg \
+            qtimageformats \
+            extra-cmake-modules \
+            cmark \
+            qrencode \
+            tomlplusplus \
+            libarchive \
+            scdoc \
+            pkgconf \
+            ninja \
+            openjdk@17
+
+      - name: Configure CMake
+        run: |
+          export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
+          export PKG_CONFIG_PATH="/opt/homebrew/opt/libarchive/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          export CMAKE_PREFIX_PATH="/opt/homebrew/opt/qtbase;/opt/homebrew/opt/qtnetworkauth;/opt/homebrew/opt/qtsvg;/opt/homebrew/opt/qtimageformats;/opt/homebrew/opt/libarchive;/opt/homebrew/opt/extra-cmake-modules;/opt/homebrew"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DBUILD_TESTING=ON \
+            -DJava_JAVA_EXECUTABLE="$JAVA_HOME/bin/java" \
+            -DJava_JAVAC_EXECUTABLE="$JAVA_HOME/bin/javac" \
+            -DJava_JAR_EXECUTABLE="$JAVA_HOME/bin/jar"
+
+      - name: Build Prisma Launcher
+        run: cmake --build build --parallel
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure

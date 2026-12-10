@@ -461,7 +461,7 @@
     <iconset theme="launcher"/>
    </property>
    <property name="text">
-    <string>Prism Launcher (zip)</string>
+    <string>Prisma Launcher (zip)</string>
    </property>
   </action>
   <action name="actionExportInstanceMrPack">

@@ -1,7 +1,4 @@
-# Prism Launcher Program Info
+# Prisma Launcher Program Info
 
-This is Prism Launcher's program info which contains information about:
-
-- Application name and logo (and branding in general)
-- Various URLs and API endpoints
-- Desktop file
+This folder contains desktop integration files, icons, and metadata for Prisma Launcher.
+All Prisma Launcher artwork and icons in this directory are licensed under the terms in `LICENSE`.

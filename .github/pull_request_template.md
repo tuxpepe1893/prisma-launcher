@@ -1,11 +1,9 @@
-<!--
-Hey there! Thanks for your contribution.
+## Summary
 
-Please make sure that your commits are signed off first.
-If you don't know how that works, check out our contribution guidelines: https://github.com/PrismLauncher/PrismLauncher/blob/develop/CONTRIBUTING.md#signing-your-work
-If you already created your commits, you can run `git rebase --signoff develop` to retroactively sign-off all your commits and `git push --force` to override what you have pushed already.
+Describe what this pull request changes and why.
 
-Note that signing and signing-off are two different things!
+## Verification
 
-If you used AI assistance for your contribution, please make sure you are aware of our restrictions: https://github.com/PrismLauncher/PrismLauncher/blob/develop/CONTRIBUTING.md#restrictions-on-generative-ai-usage-ai-policy
--->
+- [ ] Built on macOS (`cmake --build build --parallel`)
+- [ ] All tests pass (`ctest --test-dir build --output-on-failure`)
+- [ ] No copyrighted assets, secrets, or upstream branding introduced

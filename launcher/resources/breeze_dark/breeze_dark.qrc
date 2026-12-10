@@ -10,7 +10,6 @@
         <file>scalable/coremods.svg</file>
         <file>scalable/custom-commands.svg</file>
         <file>scalable/datapacks.svg</file>
-        <file>scalable/discord.svg</file>
         <file>scalable/externaltools.svg</file>
         <file>scalable/help.svg</file>
         <file>scalable/instance-settings.svg</file>
@@ -19,12 +18,10 @@
         <file>scalable/loadermods.svg</file>
         <file>scalable/log.svg</file>
         <file>scalable/minecraft.svg</file>
-        <file>scalable/matrix.svg</file>
         <file>scalable/new.svg</file>
         <file>scalable/news.svg</file>
         <file>scalable/notes.svg</file>
         <file>scalable/proxy.svg</file>
-        <file>scalable/reddit-alien.svg</file>
         <file>scalable/refresh.svg</file>
         <file>scalable/resourcepacks.svg</file>
         <file>scalable/shaderpacks.svg</file>
