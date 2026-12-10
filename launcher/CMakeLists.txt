@@ -1111,13 +1111,6 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/skins/SkinManageDialog.cpp
     ui/dialogs/skins/SkinManageDialog.h
 
-    ui/dialogs/skins/draw/SkinOpenGLWindow.h
-    ui/dialogs/skins/draw/SkinOpenGLWindow.cpp
-    ui/dialogs/skins/draw/Scene.h
-    ui/dialogs/skins/draw/Scene.cpp
-    ui/dialogs/skins/draw/BoxGeometry.h
-    ui/dialogs/skins/draw/BoxGeometry.cpp
-
     # GUI - widgets
     ui/widgets/CheckComboBox.cpp
     ui/widgets/CheckComboBox.h
@@ -1320,7 +1313,6 @@ target_link_libraries(Launcher_logic
     Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::NetworkAuth
-    Qt${QT_VERSION_MAJOR}::OpenGL
     ${Launcher_QT_DBUS}
     ${Launcher_QT_LIBS}
 )
@@ -1331,6 +1323,18 @@ target_link_libraries(Launcher_logic
 )
 if (TARGET ${Launcher_QT_DBUS})
     target_compile_definitions(Launcher_logic PUBLIC WITH_QTDBUS)
+endif()
+if (TARGET Qt${QT_VERSION_MAJOR}::OpenGL)
+    target_sources(Launcher_logic PRIVATE
+        ui/dialogs/skins/draw/SkinOpenGLWindow.h
+        ui/dialogs/skins/draw/SkinOpenGLWindow.cpp
+        ui/dialogs/skins/draw/Scene.h
+        ui/dialogs/skins/draw/Scene.cpp
+        ui/dialogs/skins/draw/BoxGeometry.h
+        ui/dialogs/skins/draw/BoxGeometry.cpp
+    )
+    target_link_libraries(Launcher_logic Qt${QT_VERSION_MAJOR}::OpenGL)
+    target_compile_definitions(Launcher_logic PUBLIC LAUNCHER_HAS_OPENGL)
 endif()
 
 if(APPLE)

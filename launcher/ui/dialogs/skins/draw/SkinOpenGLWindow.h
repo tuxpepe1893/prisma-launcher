@@ -18,15 +18,23 @@
 
 #pragma once
 
+#include <QColor>
+#include <QHash>
+#include <QImage>
+#include <QWindow>
+#ifdef LAUNCHER_HAS_OPENGL
 #include <QMatrix4x4>
 #include <QOpenGLFunctions>
 #include <QOpenGLShaderProgram>
 #include <QOpenGLTexture>
 #include <QOpenGLWindow>
 #include <QVector2D>
+#endif
 #include "minecraft/skins/SkinModel.h"
+#ifdef LAUNCHER_HAS_OPENGL
 #include "ui/dialogs/skins/draw/BoxGeometry.h"
 #include "ui/dialogs/skins/draw/Scene.h"
+#endif
 
 class SkinProvider {
    public:
@@ -34,6 +42,7 @@ class SkinProvider {
     virtual SkinModel* getSelectedSkin() = 0;
     virtual QHash<QString, QImage> capes() = 0;
 };
+#ifdef LAUNCHER_HAS_OPENGL
 class SkinOpenGLWindow : public QOpenGLWindow, protected QOpenGLFunctions {
     Q_OBJECT
 
@@ -83,3 +92,16 @@ class SkinOpenGLWindow : public QOpenGLWindow, protected QOpenGLFunctions {
     QColor m_baseColor;
     SkinProvider* m_parent = nullptr;
 };
+#else
+class SkinOpenGLWindow : public QWindow {
+   public:
+    SkinOpenGLWindow(SkinProvider*, QColor) {}
+    ~SkinOpenGLWindow() override = default;
+
+    void updateScene(SkinModel*) {}
+    void updateCape(const QImage&) {}
+    void setElytraVisible(bool) {}
+
+    static bool hasOpenGL() { return false; }
+};
+#endif

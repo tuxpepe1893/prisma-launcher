@@ -303,7 +303,6 @@ if(Launcher_QT_VERSION_MAJOR EQUAL 6)
             CoreTools
             Network
             NetworkAuth
-            OpenGL
             Test
             Widgets
             Xml
@@ -313,6 +312,7 @@ if(Launcher_QT_VERSION_MAJOR EQUAL 6)
     )
     find_package(Qt6 COMPONENTS DBus HINTS /opt/qt/*/*/lib/cmake)
     list(APPEND Launcher_QT_DBUS Qt6::DBus)
+    find_package(Qt6 COMPONENTS OpenGL HINTS $ENV{MINGW_PREFIX}/opt/qt/*/*/lib/cmake C:/Qt/*/*/lib/cmake)
 else()
     message(FATAL_ERROR "Qt version ${Launcher_QT_VERSION_MAJOR} is not supported")
 endif()
