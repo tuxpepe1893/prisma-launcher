@@ -265,21 +265,28 @@ jobs:
             & .\cmake\vcpkg\bootstrap-vcpkg.bat -disableMetrics
           }
 
+      - name: Install Ninja
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade ninja
+          ninja --version
+
       - name: Configure CMake
         shell: pwsh
         env:
           VCPKG_ROOT: ${{ github.workspace }}\cmake\vcpkg
           VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-cache
         run: |
+          $toolchain = "${{ github.workspace }}/cmake/vcpkg/scripts/buildsystems/vcpkg.cmake".Replace('\', '/')
           cmake -S . -B build -G Ninja `
-            -DCMAKE_TOOLCHAIN_FILE=cmake/vcpkg/scripts/buildsystems/vcpkg.cmake `
-            -DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }} `
-            -DVCPKG_HOST_TRIPLET=${{ matrix.vcpkg_triplet }} `
-            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" `
-            -DCMAKE_BUILD_TYPE=Release `
-            -DBUILD_TESTING=ON `
-            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF `
-            -DLauncher_BUILD_PLATFORM="windows-${{ matrix.arch }}"
+            "-DCMAKE_TOOLCHAIN_FILE=$toolchain" `
+            "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }}" `
+            "-DVCPKG_HOST_TRIPLET=${{ matrix.vcpkg_triplet }}" `
+            "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" `
+            "-DCMAKE_BUILD_TYPE=Release" `
+            "-DBUILD_TESTING=ON" `
+            "-DLauncher_ENABLE_JAVA_DOWNLOADER=OFF" `
+            "-DLauncher_BUILD_PLATFORM=windows-${{ matrix.arch }}"
 
       - name: Build Prisma Launcher
         shell: pwsh

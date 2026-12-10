@@ -355,6 +355,12 @@ jobs:
             & .\cmake\vcpkg\bootstrap-vcpkg.bat -disableMetrics
           }
 
+      - name: Install Ninja
+        shell: pwsh
+        run: |
+          python -m pip install --upgrade ninja
+          ninja --version
+
       - name: Configure & Build + Run Unit Tests
         shell: pwsh
         env:
@@ -362,18 +368,22 @@ jobs:
           VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-cache
           QT_QPA_PLATFORM: offscreen
         run: |
+          $toolchain = "${{ github.workspace }}/cmake/vcpkg/scripts/buildsystems/vcpkg.cmake".Replace('\', '/')
           cmake -S . -B build -G Ninja `
-            -DCMAKE_TOOLCHAIN_FILE=cmake/vcpkg/scripts/buildsystems/vcpkg.cmake `
-            -DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }} `
-            -DVCPKG_HOST_TRIPLET=${{ matrix.vcpkg_triplet }} `
-            -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR" `
-            -DCMAKE_BUILD_TYPE=Release `
-            -DBUILD_TESTING=ON `
-            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF `
-            -DLauncher_BUILD_PLATFORM="windows-${{ matrix.arch }}"
+            "-DCMAKE_TOOLCHAIN_FILE=$toolchain" `
+            "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }}" `
+            "-DVCPKG_HOST_TRIPLET=${{ matrix.vcpkg_triplet }}" `
+            "-DCMAKE_PREFIX_PATH=$env:QT_ROOT_DIR" `
+            "-DCMAKE_BUILD_TYPE=Release" `
+            "-DBUILD_TESTING=ON" `
+            "-DLauncher_ENABLE_JAVA_DOWNLOADER=OFF" `
+            "-DLauncher_BUILD_PLATFORM=windows-${{ matrix.arch }}"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --parallel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PATH = "$env:QT_ROOT_DIR\bin;$env:PATH"
           ctest --test-dir build --output-on-failure
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Package Windows release archive
         shell: pwsh
