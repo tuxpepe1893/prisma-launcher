@@ -4,7 +4,7 @@
 
 # Prisma Launcher
 
-**Independent open-source launcher for the Horizon ecosystem.**
+**open-source launcher for the Horizon ecosystem.**
 
 [![Build Status](https://img.shields.io/github/actions/workflow/status/tuxpepe1893/prisma-launcher/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=Build%20%26%20Tests)](https://github.com/tuxpepe1893/prisma-launcher/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/tuxpepe1893/prisma-launcher?include_prereleases&style=for-the-badge&logo=github&color=6e5494&label=Release)](https://github.com/tuxpepe1893/prisma-launcher/releases)
