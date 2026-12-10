@@ -62,7 +62,7 @@ class ModrinthPage : public QWidget, public ModpackProviderBasePage {
     ~ModrinthPage() override;
 
     QString displayName() const override { return tr("Modrinth"); }
-    QIcon icon() const override { return QIcon::fromTheme("modrinth"); }
+    QIcon icon() const override { return QIcon::fromTheme("modrinth", QIcon::fromTheme("centralmods")); }
     QString id() const override { return "modrinth"; }
     QString helpPage() const override { return "Modrinth-platform"; }
 

@@ -27,6 +27,7 @@ set(TEST_SOURCES
     XmlLogs_test.cpp
     Commandline_test.cpp
     HorizonLaunchApi_test.cpp
+    HorizonCatalog_test.cpp
     AccountAuth_test.cpp
 )
 

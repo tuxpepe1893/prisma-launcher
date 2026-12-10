@@ -66,6 +66,7 @@
 #include <utility>
 
 #include "ui/pages/modplatform/CustomPage.h"
+#include "ui/pages/modplatform/HorizonModpackPage.h"
 #include "ui/pages/modplatform/ImportPage.h"
 #include "ui/pages/modplatform/atlauncher/AtlPage.h"
 #include "ui/pages/modplatform/flame/FlamePage.h"
@@ -246,6 +247,8 @@ QList<BasePage*> NewInstanceDialog::getPages()
     m_importPage = new ImportPage(this);
 
     pages.append(new CustomPage(this));
+    pages.append(new HorizonModpackPage(this));
+    pages.append(new ModrinthPage(this));
     pages.append(m_importPage);
 
     return pages;

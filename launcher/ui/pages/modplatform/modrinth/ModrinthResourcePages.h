@@ -53,7 +53,7 @@ static inline QString displayName()
 }
 static inline QIcon icon()
 {
-    return QIcon::fromTheme("modrinth");
+    return QIcon::fromTheme("modrinth", QIcon::fromTheme("centralmods"));
 }
 static inline QString id()
 {

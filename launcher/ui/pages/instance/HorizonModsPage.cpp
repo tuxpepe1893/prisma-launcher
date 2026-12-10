@@ -34,6 +34,7 @@
 #include "DesktopServices.h"
 #include "FileSystem.h"
 #include "minecraft/MinecraftInstance.h"
+#include "ui/dialogs/HorizonCatalogDialog.h"
 
 HorizonModsPage::HorizonModsPage(MinecraftInstance* instance, QWidget* parent)
     : QWidget(parent), m_instance(instance)
@@ -56,12 +57,17 @@ HorizonModsPage::HorizonModsPage(MinecraftInstance* instance, QWidget* parent)
     contentRow->addWidget(m_list, 1);
 
     auto* btnCol = new QVBoxLayout();
+    auto* downloadBtn = new QPushButton(tr("Download Mods..."), this);
+    auto* browseAllBtn = new QPushButton(tr("Browse All Horizon Content..."), this);
     auto* addBtn = new QPushButton(tr("Add .hmod..."), this);
     auto* removeBtn = new QPushButton(tr("Remove"), this);
-    auto* browseBtn = new QPushButton(tr("Browse Horizon Mods"), this);
+    auto* browseBtn = new QPushButton(tr("Open playhorizon.dev"), this);
     auto* folderBtn = new QPushButton(tr("View Folder"), this);
     auto* refreshBtn = new QPushButton(tr("Refresh"), this);
 
+    btnCol->addWidget(downloadBtn);
+    btnCol->addWidget(browseAllBtn);
+    btnCol->addSpacing(8);
     btnCol->addWidget(addBtn);
     btnCol->addWidget(removeBtn);
     btnCol->addSpacing(8);
@@ -73,6 +79,14 @@ HorizonModsPage::HorizonModsPage(MinecraftInstance* instance, QWidget* parent)
 
     mainLayout->addLayout(contentRow, 1);
 
+    connect(downloadBtn, &QPushButton::clicked, this, [this]() {
+        downloadFromHorizon({ QStringLiteral("mod"), QStringLiteral("native-mod") }, tr("Download Horizon Mods"));
+    });
+    connect(browseAllBtn, &QPushButton::clicked, this, [this]() {
+        downloadFromHorizon({ QStringLiteral("mod"), QStringLiteral("native-mod"), QStringLiteral("shader"),
+                              QStringLiteral("shaderpack"), QStringLiteral("resourcepack"), QStringLiteral("datapack") },
+                            tr("Browse Horizon Content Catalog"));
+    });
     connect(addBtn, &QPushButton::clicked, this, &HorizonModsPage::addModFiles);
     connect(removeBtn, &QPushButton::clicked, this, &HorizonModsPage::removeSelectedMods);
     connect(browseBtn, &QPushButton::clicked, this, []() {
@@ -202,4 +216,11 @@ void HorizonModsPage::removeSelectedMods()
     }
     refreshList();
     saveEnabledState();
+}
+
+void HorizonModsPage::downloadFromHorizon(const QStringList& kinds, const QString& title)
+{
+    HorizonCatalogDialog dlg(m_instance, kinds, title, this);
+    dlg.exec();
+    refreshList();
 }

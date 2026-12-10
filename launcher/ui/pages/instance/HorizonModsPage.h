@@ -47,6 +47,7 @@ class HorizonModsPage : public QWidget, public BasePage {
     void saveEnabledState();
     void addModFiles();
     void removeSelectedMods();
+    void downloadFromHorizon(const QStringList& kinds, const QString& title);
 
     MinecraftInstance* m_instance = nullptr;
     QListWidget* m_list = nullptr;

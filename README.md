@@ -15,6 +15,7 @@
 [![Open Issues](https://img.shields.io/github/issues/tuxpepe1893/prisma-launcher?style=for-the-badge&color=2f81f7)](https://github.com/tuxpepe1893/prisma-launcher/issues)
 [![macOS Platform](https://img.shields.io/badge/macOS-Apple%20Silicon%20(13%2B)-000000?style=for-the-badge&logo=apple&logoColor=white)](#-install-via-homebrew)
 [![Linux Platform](https://img.shields.io/badge/Linux-Debian%20%26%20DNF%20%E2%80%A2%20arm64%20%2F%20amd64%20(Untested)-e95420?style=for-the-badge&logo=linux&logoColor=white)](#-native-linux-packages-debian--dnf--untested)
+[![Windows Platform](https://img.shields.io/badge/Windows-amd64%20%26%20arm64%20(Untested)-0078D6?style=for-the-badge&logo=windows&logoColor=white)](#-windows-builds-amd64--arm64--untested)
 
 [Highlights](#-highlights) •
 [Install via Homebrew](#-install-via-homebrew) •
@@ -43,6 +44,7 @@ Prisma Launcher is a clean, GPL-3.0-only fork of [Prism Launcher](https://github
 | **Mojang EULA Compliance** | Requires an authenticated Microsoft account verified to own Minecraft Java Edition (`Owning`); offline Demo/bypass launches are disabled. |
 | **macOS Apple Silicon (`arm64`)** | Native Qt 6 + C++ bundle distributed unsigned (ad-hoc signed) via Homebrew Cask and release `.zip` archives with self-contained frameworks and bundled licenses. |
 | **Linux (`arm64` / `amd64`, Untested)** | Automated Debian (`.deb`), Fedora/DNF (`.rpm`), and Homebrew Linux Formula builds compiled and unit-tested (`QT_QPA_PLATFORM=offscreen`) in CI. **Untested on real Linux desktops as of now.** |
+| **Windows (`amd64` / `arm64`, Untested)** | Automated MSVC + vcpkg (`x64-windows` / `arm64-windows`) `.zip` builds compiled and unit-tested (`QT_QPA_PLATFORM=offscreen`) in CI via [`scripts/windows_package.ps1`](scripts/windows_package.ps1). **Untested on real Windows machines as of now.** |
 | **Automated Quality & Audits** | Every commit and release validates unit tests (`ctest`), Homebrew Cask & Formula syntax, and automated legal/EULA checks ([`scripts/legal_audit.py`](scripts/legal_audit.py)). |
 
 ---
@@ -119,6 +121,15 @@ Download `PrismaLauncher-<version>-dnf-<arch>.rpm` from [GitHub Releases](https:
 # x86_64 or aarch64
 sudo dnf install ./PrismaLauncher-<version>-dnf-<arch>.rpm
 ```
+
+---
+
+## 🪟 Windows Builds (`amd64` & `arm64` — Untested)
+
+> [!WARNING]
+> **Untested Builds:** Windows `.zip` archives (`PrismaLauncher-<version>-windows-amd64.zip` and `PrismaLauncher-<version>-windows-arm64.zip`) are built and unit-tested in GitHub CI, but **are untested on physical Windows machines as of now**.
+
+Download the archive for your architecture from [GitHub Releases](https://github.com/tuxpepe1893/prisma-launcher/releases) (or CI workflow artifacts), extract it, and run `prismalauncher.exe`.
 
 ---
 

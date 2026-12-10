@@ -261,6 +261,8 @@ set(MINECRAFT_SOURCES
     horizon/HorizonConfig.h
     horizon/HorizonLaunchApi.cpp
     horizon/HorizonLaunchApi.h
+    horizon/HorizonCatalog.cpp
+    horizon/HorizonCatalog.h
     horizon/HorizonLaunchStep.cpp
     horizon/HorizonLaunchStep.h
     horizon/HorizonPrepareStep.cpp
@@ -987,6 +989,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/modplatform/DataPackModel.cpp
 
     ui/pages/modplatform/ModpackProviderBasePage.h
+    ui/pages/modplatform/HorizonModpackPage.cpp
+    ui/pages/modplatform/HorizonModpackPage.h
 
     ui/pages/modplatform/atlauncher/AtlFilterModel.cpp
     ui/pages/modplatform/atlauncher/AtlFilterModel.h
@@ -1087,6 +1091,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/VersionSelectDialog.h
     ui/dialogs/ResourceDownloadDialog.cpp
     ui/dialogs/ResourceDownloadDialog.h
+    ui/dialogs/HorizonCatalogDialog.cpp
+    ui/dialogs/HorizonCatalogDialog.h
     ui/dialogs/ScrollMessageBox.cpp
     ui/dialogs/ScrollMessageBox.h
     ui/dialogs/BlockedModsDialog.cpp

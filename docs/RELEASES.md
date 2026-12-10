@@ -4,11 +4,11 @@ Prisma Launcher - Fork of Prism Launcher
 Copyright (C) 2026 Prisma Launcher Contributors
 -->
 
-# Unsigned macOS & Experimental Linux Releases + Homebrew Distribution
+# Unsigned macOS & Experimental Linux / Windows Releases + Homebrew Distribution
 
 `NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.`
 
-Prisma Launcher builds **unsigned (ad-hoc signed)** macOS Apple Silicon (`arm64`) releases alongside **Linux** (`arm64` / `amd64`) Debian (`.deb`), DNF (`.rpm`), and Homebrew Formula (`Formula/prisma-launcher.rb`) targets via GitHub Actions.
+Prisma Launcher builds **unsigned (ad-hoc signed)** macOS Apple Silicon (`arm64`) releases alongside **Linux** (`arm64` / `amd64`) Debian (`.deb`), DNF (`.rpm`), Homebrew Formula (`Formula/prisma-launcher.rb`), and **Windows** (`amd64` / `arm64`, Untested) `.zip` targets via GitHub Actions.
 
 > **Linux Support Notice (Untested):** All Linux CI artifacts (`.deb`, `.rpm`, and the Linux Homebrew formula) are currently **untested as of now** and have not yet been verified on physical Linux desktop installations.
 
@@ -19,6 +19,7 @@ Prisma Launcher builds **unsigned (ad-hoc signed)** macOS Apple Silicon (`arm64`
   - Outputs `dist/PrismaLauncher-<version>-macos-arm64.zip` and `dist/PrismaLauncher-<version>-macos-arm64.zip.sha256`.
 - **Linux Debian `.deb` (`amd64` & `arm64`, Untested)**: [`scripts/linux_package_deb.sh`](../scripts/linux_package_deb.sh) builds in `Release` mode installed under `/usr`, computes shared library dependencies via `dpkg-shlibdeps`, bundles `LICENSE`, `COPYING.md`, and [`LICENSES/`](../LICENSES/) under `/usr/share/doc/prisma-launcher`, and produces `dist/PrismaLauncher-<version>-debian-<arch>.deb` + `.sha256`.
 - **Linux Fedora/DNF `.rpm` (`x86_64` & `aarch64`, Untested)**: [`scripts/linux_package_rpm.sh`](../scripts/linux_package_rpm.sh) builds in `Release` mode installed under `/usr`, bundles `LICENSE`, `COPYING.md`, and [`LICENSES/`](../LICENSES/) under `/usr/share/licenses/prisma-launcher`, builds a binary RPM via `rpmbuild`, and produces `dist/PrismaLauncher-<version>-dnf-<arch>.rpm` + `.sha256`.
+- **Windows `.zip` (`amd64` & `arm64`, Untested)**: [`scripts/windows_package.ps1`](../scripts/windows_package.ps1) installs the MSVC `Release` build, runs `windeployqt`, bundles `LICENSE`, `COPYING.md`, and [`LICENSES/`](../LICENSES/) under `licenses\`, and produces `dist/PrismaLauncher-<version>-windows-<arch>.zip` + `.sha256`.
 
 ## Opening Unsigned Builds on macOS
 

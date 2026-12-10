@@ -452,7 +452,7 @@ if(UNIX AND APPLE)
                         --target-device mac
                         --minimum-deployment-target ${CMAKE_OSX_DEPLOYMENT_TARGET}
                         --platform macosx
-                DEPENDS "${ICON_SOURCE}"
+                DEPENDS "${ICON_SOURCE}" "${ICON_SOURCE}/icon.json" "${ICON_SOURCE}/Assets/prism_emblem.svg"
                 COMMENT "Compiling asset catalog (${ICON_SOURCE})"
                 VERBATIM
             )

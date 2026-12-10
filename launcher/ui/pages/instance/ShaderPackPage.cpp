@@ -41,6 +41,7 @@
 #include "minecraft/mod/ShaderPackFolderModel.h"
 
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/dialogs/HorizonCatalogDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/ResourceDownloadDialog.h"
 #include "ui/dialogs/ResourceUpdateDialog.h"
@@ -51,9 +52,18 @@ ShaderPackPage::ShaderPackPage(MinecraftInstance* instance, ShaderPackFolderMode
     m_ui->actionDownloadItem->setText(tr("Download Packs"));
     m_ui->actionDownloadItem->setToolTip(tr("Download shader packs from online mod platforms"));
     m_ui->actionDownloadItem->setEnabled(true);
+    connect(m_ui->actionDownloadItem, &QAction::triggered, this, &ShaderPackPage::downloadShaderPack);
     m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, m_ui->actionDownloadItem);
 
-    m_ui->actionDownloadItem->setVisible(false);
+    auto* horizonAction = new QAction(tr("Download from Horizon"), this);
+    horizonAction->setToolTip(tr("Browse and install shaders from the Horizon catalog"));
+    connect(horizonAction, &QAction::triggered, this, [this]() {
+        HorizonCatalogDialog dlg(m_instance, { QStringLiteral("shader"), QStringLiteral("shaderpack") },
+                                 tr("Download Horizon Shaders"), this);
+        dlg.exec();
+        m_model->update();
+    });
+    m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, horizonAction);
 
     m_ui->actionUpdateItem->setToolTip(tr("Try to check or update all selected shader packs (all shader packs if none are selected)"));
     connect(m_ui->actionUpdateItem, &QAction::triggered, this, &ShaderPackPage::updateShaderPacks);

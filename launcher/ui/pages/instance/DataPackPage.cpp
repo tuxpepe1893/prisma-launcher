@@ -22,6 +22,7 @@
 #include "minecraft/PackProfile.h"
 #include "settings/Setting.h"
 #include "ui/dialogs/CustomMessageBox.h"
+#include "ui/dialogs/HorizonCatalogDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/ResourceDownloadDialog.h"
 #include "ui/dialogs/ResourceUpdateDialog.h"
@@ -32,9 +33,17 @@ DataPackPage::DataPackPage(MinecraftInstance* instance, DataPackFolderModel* mod
     m_ui->actionDownloadItem->setText(tr("Download Packs"));
     m_ui->actionDownloadItem->setToolTip(tr("Download data packs from online mod platforms"));
     m_ui->actionDownloadItem->setEnabled(true);
+    connect(m_ui->actionDownloadItem, &QAction::triggered, this, &DataPackPage::downloadDataPacks);
     m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, m_ui->actionDownloadItem);
 
-    m_ui->actionDownloadItem->setVisible(false);
+    auto* horizonAction = new QAction(tr("Download from Horizon"), this);
+    horizonAction->setToolTip(tr("Browse and install data packs from the Horizon catalog"));
+    connect(horizonAction, &QAction::triggered, this, [this]() {
+        HorizonCatalogDialog dlg(m_instance, { QStringLiteral("datapack") }, tr("Download Horizon Data Packs"), this);
+        dlg.exec();
+        m_model->update();
+    });
+    m_ui->actionsToolbar->insertActionBefore(m_ui->actionAddItem, horizonAction);
 
     m_ui->actionUpdateItem->setToolTip(tr("Try to check or update all selected data packs (all data packs if none are selected)"));
     connect(m_ui->actionUpdateItem, &QAction::triggered, this, &DataPackPage::updateDataPacks);

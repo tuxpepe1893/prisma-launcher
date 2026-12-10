@@ -28,6 +28,13 @@ namespace ShaderPackUtils {
 
 bool process(ShaderPack& pack)
 {
+    const QString fileName = pack.fileinfo().fileName();
+    if (fileName.endsWith(QStringLiteral(".hshader"), Qt::CaseInsensitive) ||
+        fileName.endsWith(QStringLiteral(".hshader.disabled"), Qt::CaseInsensitive)) {
+        pack.setPackFormat(ShaderPackFormat::VALID);
+        return true;
+    }
+
     switch (pack.type()) {
         case ResourceType::FOLDER:
             return ShaderPackUtils::processFolder(pack);
