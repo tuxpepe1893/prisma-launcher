@@ -1,3 +1,5 @@
+> **Horizon Edition:** This private fork replaces default Java Minecraft with **[Horizon](https://playhorizon.dev/)** (Minecraft: Java Edition rewritten in Rust). See [HORIZON.md](HORIZON.md) for architecture, settings, and build instructions.
+
 <p align="center">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="/program_info/org.prismlauncher.PrismLauncher.logo-darkmode.svg">

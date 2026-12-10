@@ -253,6 +253,18 @@ set(MINECRAFT_SOURCES
     minecraft/launch/ExtractNatives.h
     minecraft/launch/LauncherPartLaunch.cpp
     minecraft/launch/LauncherPartLaunch.h
+
+    # Horizon (Rust Minecraft runtime)
+    horizon/HorizonBuildManager.cpp
+    horizon/HorizonBuildManager.h
+    horizon/HorizonConfig.cpp
+    horizon/HorizonConfig.h
+    horizon/HorizonLaunchApi.cpp
+    horizon/HorizonLaunchApi.h
+    horizon/HorizonLaunchStep.cpp
+    horizon/HorizonLaunchStep.h
+    horizon/HorizonPrepareStep.cpp
+    horizon/HorizonPrepareStep.h
     minecraft/launch/MinecraftTarget.cpp
     minecraft/launch/MinecraftTarget.h
     minecraft/launch/PrintInstanceInfo.cpp
@@ -906,6 +918,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/instance/LogPage.cpp
     ui/pages/instance/LogPage.h
     ui/pages/instance/InstanceSettingsPage.h
+    ui/pages/instance/HorizonInstancePage.cpp
+    ui/pages/instance/HorizonInstancePage.h
     ui/pages/instance/ScreenshotsPage.cpp
     ui/pages/instance/ScreenshotsPage.h
     ui/pages/instance/OtherLogsPage.cpp
@@ -938,6 +952,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/global/ProxyPage.h
     ui/pages/global/APIPage.cpp
     ui/pages/global/APIPage.h
+    ui/pages/global/HorizonPage.cpp
+    ui/pages/global/HorizonPage.h
 
     # GUI - platform pages
     ui/pages/modplatform/CustomPage.cpp

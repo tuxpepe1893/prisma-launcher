@@ -62,7 +62,9 @@
 #include "ui/pages/global/AccountListPage.h"
 #include "ui/pages/global/AppearancePage.h"
 #include "ui/pages/global/ExternalToolsPage.h"
+#include "ui/pages/global/HorizonPage.h"
 #include "ui/pages/global/JavaPage.h"
+#include "horizon/HorizonConfig.h"
 #include "ui/pages/global/LanguagePage.h"
 #include "ui/pages/global/LauncherPage.h"
 #include "ui/pages/global/MinecraftPage.h"
@@ -916,6 +918,15 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("TechnicClientID", "");
 
         m_settings->registerSetting("DisclosureFilter", "[]");
+
+        // Horizon (Minecraft in Rust - enabled by default)
+        m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_ENABLED), true);
+        m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG),
+                                    QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG));
+        m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_AUTO_UPDATE), true);
+        m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_CUSTOM_BUILD_PATH), "");
+        m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_CUSTOM_RESOURCES_PATH), "");
+
         // Init page provider
         {
             m_globalSettingsProvider = std::make_unique<GenericPageProvider>("");
@@ -923,6 +934,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             m_globalSettingsProvider->addPage<LanguagePage>();
             m_globalSettingsProvider->addPage<AppearancePage>();
             m_globalSettingsProvider->addPage<MinecraftPage>();
+            m_globalSettingsProvider->addPage<HorizonPage>();
             m_globalSettingsProvider->addPage<JavaPage>();
             m_globalSettingsProvider->addPage<AccountListPage>();
             m_globalSettingsProvider->addPage<APIPage>();

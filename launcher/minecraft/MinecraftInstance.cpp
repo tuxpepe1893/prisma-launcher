@@ -45,6 +45,10 @@
 
 #include "FileSystem.h"
 #include "MMCTime.h"
+#include "horizon/HorizonBuildManager.h"
+#include "horizon/HorizonConfig.h"
+#include "horizon/HorizonLaunchStep.h"
+#include "horizon/HorizonPrepareStep.h"
 #include "java/JavaVersion.h"
 
 #include "launch/LaunchTask.h"
@@ -246,6 +250,15 @@ void MinecraftInstance::loadSpecificSettings()
 
         auto envSetting = m_settings->registerSetting("OverrideEnv", false);
         m_settings->registerOverride(global_settings->getSetting("Env"), envSetting);
+
+        // Horizon (Minecraft in Rust)
+        auto horizonOverride = m_settings->registerSetting(QString::fromLatin1(Horizon::SETTING_OVERRIDE_INSTANCE), false);
+        m_settings->registerOverride(global_settings->getSetting(QString::fromLatin1(Horizon::SETTING_ENABLED)), horizonOverride);
+        m_settings->registerOverride(global_settings->getSetting(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG)), horizonOverride);
+        m_settings->registerOverride(global_settings->getSetting(QString::fromLatin1(Horizon::SETTING_AUTO_UPDATE)), horizonOverride);
+        m_settings->registerOverride(global_settings->getSetting(QString::fromLatin1(Horizon::SETTING_CUSTOM_BUILD_PATH)), horizonOverride);
+        m_settings->registerOverride(global_settings->getSetting(QString::fromLatin1(Horizon::SETTING_CUSTOM_RESOURCES_PATH)),
+                                     horizonOverride);
 
         if (m_settings->get("InstanceType").toString() != "OneSix") {
             m_settings->set("InstanceType", "OneSix");
@@ -1105,7 +1118,11 @@ QString MinecraftInstance::getStatusbarDescription()
     }
 
     QString description;
-    description.append(tr("Minecraft %1").arg(mcVersion));
+    if (isHorizonEnabled()) {
+        description.append(tr("Horizon (Rust · Minecraft %1)").arg(QString::fromLatin1(Horizon::DEFAULT_MC_VERSION)));
+    } else {
+        description.append(tr("Minecraft %1").arg(mcVersion));
+    }
     if (m_settings->get("ShowGameTime").toBool()) {
         if (lastTimePlayed() > 0 && lastLaunch() > 0) {
             QDateTime lastLaunchTime = QDateTime::fromMSecsSinceEpoch(lastLaunch());
@@ -1186,20 +1203,6 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
         process->appendStep(step);
     }
 
-    // load meta
-    {
-        auto mode = session->launchMode != LaunchMode::Offline ? Net::Mode::Online : Net::Mode::Offline;
-        process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, mode)));
-    }
-
-    // check java
-    {
-        process->appendStep(makeShared<AutoInstallJava>(pptr));
-        process->appendStep(makeShared<CheckJava>(pptr));
-        // verify that minimum Java requirements are met
-        process->appendStep(makeShared<VerifyJavaInstall>(pptr));
-    }
-
     // run pre-launch command if that's needed
     if (!getPreLaunchCommand().isEmpty()) {
         auto step = makeShared<LaunchCommand>(pptr, getPreLaunchCommand(), tr("Pre-Launch"));
@@ -1207,53 +1210,82 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
         process->appendStep(step);
     }
 
-    // if we aren't in offline mode
-    if (session->launchMode != LaunchMode::Offline) {
-        process->appendStep(makeShared<ClaimAccount>(pptr, session));
-        for (auto t : createUpdateTask()) {
-            process->appendStep(makeShared<TaskStepWrapper>(pptr, t));
+    if (isHorizonEnabled()) {
+        if (session->launchMode != LaunchMode::Offline) {
+            process->appendStep(makeShared<ClaimAccount>(pptr, session));
         }
+
+        auto horizonCtx = std::make_shared<Horizon::LaunchContext>();
+        process->appendStep(makeShared<Horizon::EnsureHorizonBuild>(pptr, horizonCtx, horizonReleaseTag(), horizonCustomBuildPath(),
+                                                                    horizonAutoUpdate()));
+        process->appendStep(
+            makeShared<Horizon::HorizonPrepareStep>(pptr, horizonCtx, session, horizonCustomResourcesPath()));
+        auto launchStep = makeShared<Horizon::HorizonLaunchStep>(pptr, horizonCtx, session, targetToJoin);
+        launchStep->setWorkingDirectory(gameRoot());
+        process->appendStep(launchStep);
     } else {
-        process->appendStep(makeShared<EnsureOfflineLibraries>(pptr, this));
-    }
+        // load meta
+        {
+            auto mode = session->launchMode != LaunchMode::Offline ? Net::Mode::Online : Net::Mode::Offline;
+            process->appendStep(makeShared<TaskStepWrapper>(pptr, makeShared<MinecraftLoadAndCheck>(this, mode)));
+        }
 
-    // if there are any jar mods
-    {
-        process->appendStep(makeShared<ModMinecraftJar>(pptr));
-    }
+        // check java
+        {
+            process->appendStep(makeShared<AutoInstallJava>(pptr));
+            process->appendStep(makeShared<CheckJava>(pptr));
+            // verify that minimum Java requirements are met
+            process->appendStep(makeShared<VerifyJavaInstall>(pptr));
+        }
 
-    // Scan mods folders for mods
-    {
-        process->appendStep(makeShared<ScanModFolders>(pptr));
-    }
+        // if we aren't in offline mode
+        if (session->launchMode != LaunchMode::Offline) {
+            process->appendStep(makeShared<ClaimAccount>(pptr, session));
+            for (auto t : createUpdateTask()) {
+                process->appendStep(makeShared<TaskStepWrapper>(pptr, t));
+            }
+        } else {
+            process->appendStep(makeShared<EnsureOfflineLibraries>(pptr, this));
+        }
 
-    // make sure we have enough RAM, warn the user if we don't
-    {
-        process->appendStep(makeShared<EnsureAvailableMemory>(pptr, this));
-    }
+        // if there are any jar mods
+        {
+            process->appendStep(makeShared<ModMinecraftJar>(pptr));
+        }
 
-    // print some instance info here...
-    {
-        process->appendStep(makeShared<PrintInstanceInfo>(pptr, session, targetToJoin));
-    }
+        // Scan mods folders for mods
+        {
+            process->appendStep(makeShared<ScanModFolders>(pptr));
+        }
 
-    // extract native jars if needed
-    {
-        process->appendStep(makeShared<ExtractNatives>(pptr));
-    }
+        // make sure we have enough RAM, warn the user if we don't
+        {
+            process->appendStep(makeShared<EnsureAvailableMemory>(pptr, this));
+        }
 
-    // reconstruct assets if needed
-    {
-        process->appendStep(makeShared<ReconstructAssets>(pptr));
-    }
+        // print some instance info here...
+        {
+            process->appendStep(makeShared<PrintInstanceInfo>(pptr, session, targetToJoin));
+        }
 
-    {
-        // actually launch the game
-        auto step = makeShared<LauncherPartLaunch>(pptr);
-        step->setWorkingDirectory(gameRoot());
-        step->setAuthSession(session);
-        step->setTargetToJoin(targetToJoin);
-        process->appendStep(step);
+        // extract native jars if needed
+        {
+            process->appendStep(makeShared<ExtractNatives>(pptr));
+        }
+
+        // reconstruct assets if needed
+        {
+            process->appendStep(makeShared<ReconstructAssets>(pptr));
+        }
+
+        {
+            // actually launch the game
+            auto step = makeShared<LauncherPartLaunch>(pptr);
+            step->setWorkingDirectory(gameRoot());
+            step->setAuthSession(session);
+            step->setTargetToJoin(targetToJoin);
+            process->appendStep(step);
+        }
     }
 
     // run post-exit command if that's needed
@@ -1276,6 +1308,32 @@ LaunchTask* MinecraftInstance::createLaunchTask(AuthSessionPtr session, Minecraf
 JavaVersion MinecraftInstance::getJavaVersion()
 {
     return JavaVersion(settings()->get("JavaVersion").toString());
+}
+
+bool MinecraftInstance::isHorizonEnabled() const
+{
+    return m_settings->get(QString::fromLatin1(Horizon::SETTING_ENABLED)).toBool();
+}
+
+QString MinecraftInstance::horizonReleaseTag() const
+{
+    const QString tag = m_settings->get(QString::fromLatin1(Horizon::SETTING_RELEASE_TAG)).toString().trimmed();
+    return tag.isEmpty() ? QString::fromLatin1(Horizon::DEFAULT_RELEASE_TAG) : tag;
+}
+
+bool MinecraftInstance::horizonAutoUpdate() const
+{
+    return m_settings->get(QString::fromLatin1(Horizon::SETTING_AUTO_UPDATE)).toBool();
+}
+
+QString MinecraftInstance::horizonCustomBuildPath() const
+{
+    return m_settings->get(QString::fromLatin1(Horizon::SETTING_CUSTOM_BUILD_PATH)).toString().trimmed();
+}
+
+QString MinecraftInstance::horizonCustomResourcesPath() const
+{
+    return m_settings->get(QString::fromLatin1(Horizon::SETTING_CUSTOM_RESOURCES_PATH)).toString().trimmed();
 }
 
 ModFolderModel* MinecraftInstance::loaderModList()

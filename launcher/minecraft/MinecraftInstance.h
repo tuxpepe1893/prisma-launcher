@@ -155,6 +155,13 @@ class MinecraftInstance : public BaseInstance {
 
     virtual JavaVersion getJavaVersion();
 
+    ////// Horizon integration //////
+    bool isHorizonEnabled() const;
+    QString horizonReleaseTag() const;
+    bool horizonAutoUpdate() const;
+    QString horizonCustomBuildPath() const;
+    QString horizonCustomResourcesPath() const;
+
    protected:
     QMap<QString, QString> createCensorFilterFromSession(AuthSessionPtr session);
     QMap<QString, QString> makeProfileVarMapping(std::shared_ptr<LaunchProfile> profile) const;
