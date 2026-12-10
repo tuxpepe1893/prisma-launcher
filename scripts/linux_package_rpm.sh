@@ -71,7 +71,10 @@ for d in owned_dirs:
 for item in sorted(stage.rglob("*")):
     if item.is_symlink() or item.is_file():
         rel = "/" + item.relative_to(stage).as_posix()
-        lines.append(f'"{rel}"')
+        if rel.startswith(("/usr/share/man/", "/usr/share/info/")) and not rel.endswith((".gz", ".xz", ".bz2", ".zst")):
+            lines.append(f"{rel}*")
+        else:
+            lines.append(f'"{rel}"')
 
 out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 PY
