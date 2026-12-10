@@ -1,0 +1,9 @@
+[10:00:00] [main/INFO] [org.example.loader.Init/]: Loading synthetic workspace config
+[10:00:01] [main/DEBUG] [org.example.loader.Scan/]: Scanning synthetic modules
+[10:00:02] [Worker-0/WARN] [org.example.loader.Compat/]: Deprecated metadata field ignored
+[10:00:03] [main/ERROR] [org.example.loader.Config/]: Failed to read optional override
+	at org.example.loader.Config.load(Config.java:42)
+	Caused by: synthetic EOF
+[10:00:04] [Worker-1/INFO] [org.example.resources.Pack/]: Loaded 4 synthetic packs
+[10:00:05] [Render thread/TRACE] [org.example.gfx.Atlas/]: Stitch completed in 12 ms
+[10:00:06] [main/INFO] [org.example.loader.Init/]: Initialization finished

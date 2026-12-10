@@ -1,0 +1,52 @@
+{
+    "downloads": {
+        "artifact": {
+            "path": "org/example/native/platformlib/2.0.0/platformlib-2.0.0.jar",
+            "sha1": "2222222222222222222222222222222222222222",
+            "size": 512,
+            "url": "https://example.invalid/libs/org/example/native/platformlib/2.0.0/platformlib-2.0.0.jar"
+        },
+        "classifiers": {
+            "natives-linux": {
+                "path": "org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-linux.jar",
+                "sha1": "3333333333333333333333333333333333333333",
+                "size": 2048,
+                "url": "https://example.invalid/libs/org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-linux.jar"
+            },
+            "natives-osx": {
+                "path": "org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-osx.jar",
+                "sha1": "4444444444444444444444444444444444444444",
+                "size": 2048,
+                "url": "https://example.invalid/libs/org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-osx.jar"
+            },
+            "natives-windows": {
+                "path": "org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-windows.jar",
+                "sha1": "5555555555555555555555555555555555555555",
+                "size": 2048,
+                "url": "https://example.invalid/libs/org/example/native/platformlib/2.0.0/platformlib-2.0.0-natives-windows.jar"
+            }
+        }
+    },
+    "extract": {
+        "exclude": [
+            "META-INF/"
+        ]
+    },
+    "name": "org.example.native:platformlib:2.0.0",
+    "natives": {
+        "linux": "natives-linux",
+        "osx": "natives-osx",
+        "windows": "natives-windows"
+    },
+    "rules": [
+        {
+            "action": "allow"
+        },
+        {
+            "action": "disallow",
+            "os": {
+                "name": "osx"
+            }
+        }
+    ]
+}

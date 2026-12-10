@@ -1,0 +1,395 @@
+name: Release (macOS & Linux)
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to package and publish (e.g. v12.0.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-macos:
+    name: Build & Package Unsigned (macOS arm64)
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: macos-15
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      release_tag: ${{ steps.meta.outputs.release_tag }}
+      zip_name: ${{ steps.meta.outputs.zip_name }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - name: Validate release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            release_tag="$INPUT_TAG"
+          else
+            release_tag="$REF_NAME"
+          fi
+          [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "ERROR: Invalid release tag '$release_tag' (expected vX.Y.Z)" >&2
+            exit 1
+          }
+          version="${release_tag#v}"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip_name=PrismaLauncher-${version}-macos-arm64.zip" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.meta.outputs.release_tag }}
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Run Legal & Tap Audits
+        run: |
+          ruby -ryaml -e 'Dir[".github/workflows/*.yml"].sort.each { |f| YAML.safe_load(File.read(f)) }'
+          bash -n scripts/macos_package.sh scripts/macos_build_install.sh scripts/linux_package_deb.sh scripts/linux_package_rpm.sh
+          python3 scripts/legal_audit.py
+          ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+          python3 scripts/validate_cask.py --syntax-only
+          python3 scripts/validate_formula.py --syntax-only
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install \
+            qtbase \
+            qtnetworkauth \
+            qtsvg \
+            qtimageformats \
+            extra-cmake-modules \
+            cmark \
+            qrencode \
+            tomlplusplus \
+            libarchive \
+            scdoc \
+            pkgconf \
+            ninja \
+            openjdk@17
+
+      - name: Run Unit Tests before packaging
+        run: |
+          export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
+          export PKG_CONFIG_PATH="/opt/homebrew/opt/libarchive/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          export CMAKE_PREFIX_PATH="/opt/homebrew/opt/qtbase;/opt/homebrew/opt/qtnetworkauth;/opt/homebrew/opt/qtsvg;/opt/homebrew/opt/qtimageformats;/opt/homebrew/opt/libarchive;/opt/homebrew/opt/extra-cmake-modules;/opt/homebrew"
+          cmake -S . -B build-test -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
+            -DJava_JAVA_EXECUTABLE="$JAVA_HOME/bin/java" \
+            -DJava_JAVAC_EXECUTABLE="$JAVA_HOME/bin/javac" \
+            -DJava_JAR_EXECUTABLE="$JAVA_HOME/bin/jar"
+          cmake --build build-test --parallel
+          ctest --test-dir build-test --output-on-failure
+
+      - name: Build & package unsigned (ad-hoc) macOS app
+        id: package
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+          APP_ARCH: arm64
+        run: |
+          ./scripts/macos_package.sh
+          sha="$(cut -d' ' -f1 "dist/${{ steps.meta.outputs.zip_name }}.sha256")"
+          echo "sha256=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Upload unsigned macOS archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-archive-macos-arm64
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  build-linux:
+    name: Build & Package (Linux ${{ matrix.distro }} ${{ matrix.arch }})
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ${{ matrix.image }}
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            arch: amd64
+            runner: ubuntu-24.04
+            image: debian:trixie
+          - distro: debian
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            image: debian:trixie
+          - distro: dnf
+            arch: amd64
+            runner: ubuntu-24.04
+            image: fedora:42
+          - distro: dnf
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            image: fedora:42
+    steps:
+      - name: Validate release tag
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            release_tag="$INPUT_TAG"
+          else
+            release_tag="$REF_NAME"
+          fi
+          [[ "$release_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "ERROR: Invalid release tag '$release_tag' (expected vX.Y.Z)" >&2
+            exit 1
+          }
+          version="${release_tag#v}"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Install Debian build dependencies
+        if: matrix.distro == 'debian'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            ca-certificates \
+            cmake \
+            dpkg-dev \
+            extra-cmake-modules \
+            fakeroot \
+            git \
+            gzip \
+            libcmark-dev \
+            libarchive-dev \
+            libgl-dev \
+            libqrencode-dev \
+            libtomlplusplus-dev \
+            ninja-build \
+            openjdk-21-jdk \
+            pkg-config \
+            python3 \
+            qt6-base-dev \
+            qt6-base-dev-tools \
+            qt6-image-formats-plugins \
+            qt6-l10n-tools \
+            qt6-networkauth-dev \
+            qt6-svg-dev \
+            scdoc \
+            tar \
+            zlib1g-dev
+
+      - name: Install DNF build dependencies
+        if: matrix.distro == 'dnf'
+        run: |
+          dnf -y install \
+            ca-certificates \
+            cmake \
+            cmark-devel \
+            extra-cmake-modules \
+            gcc-c++ \
+            git \
+            gzip \
+            java-21-openjdk-devel \
+            libarchive-devel \
+            ninja-build \
+            pkgconf-pkg-config \
+            python3 \
+            qrencode-devel \
+            qt6-qtbase-devel \
+            qt6-qtimageformats \
+            qt6-qtnetworkauth-devel \
+            qt6-qtsvg-devel \
+            rpm-build \
+            scdoc \
+            tar \
+            tomlplusplus-devel \
+            zlib-devel
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.meta.outputs.release_tag }}
+          submodules: false
+          persist-credentials: false
+
+      - name: Run Unit Tests before packaging
+        run: |
+          cmake -S . -B build-test -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF
+          cmake --build build-test --parallel
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build-test --output-on-failure
+
+      - name: Package Debian (.deb) release archive
+        if: matrix.distro == 'debian'
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+        run: ./scripts/linux_package_deb.sh
+
+      - name: Package DNF (.rpm) release archive
+        if: matrix.distro == 'dnf'
+        env:
+          APP_VERSION: ${{ steps.meta.outputs.version }}
+        run: ./scripts/linux_package_rpm.sh
+
+      - name: Upload Linux release archive
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-archive-linux-${{ matrix.distro }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Create GitHub Release
+    needs:
+      - build-macos
+      - build-linux
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: release-archive-*
+          merge-multiple: true
+          path: dist
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build-macos.outputs.release_tag }}
+          VERSION: ${{ needs.build-macos.outputs.version }}
+        run: |
+          notes_text=$(cat <<'EOF'
+          > **Unsigned macOS Build (Ad-hoc Signed):** This macOS release is not signed with an Apple Developer ID certificate or notarized. On first launch, macOS Gatekeeper may block the app — open it once, then go to **System Settings -> Privacy & Security** and click **Open Anyway**.
+
+          > **Linux Builds (Untested):** Debian (`.deb` for `amd64` / `arm64`), DNF (`.rpm` for `x86_64` / `aarch64`), and the Homebrew Linux formula build are currently **untested** and provided on an experimental basis.
+          EOF
+          )
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" \
+              dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+          else
+            gh release create "$RELEASE_TAG" \
+              dist/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "Prisma Launcher ${VERSION}" \
+              --notes "$notes_text" \
+              --generate-notes \
+              --verify-tag
+          fi
+
+  update-tap:
+    name: Prepare Homebrew Tap Update (macOS Cask & Linux Formula)
+    needs:
+      - build-macos
+      - publish
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Update and validate Cask & Linux Formula
+        env:
+          VERSION: ${{ needs.build-macos.outputs.version }}
+          RELEASE_TAG: ${{ needs.build-macos.outputs.release_tag }}
+          SHA256: ${{ needs.build-macos.outputs.sha256 }}
+        run: |
+          TARBALL_URL="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${RELEASE_TAG}.tar.gz"
+          curl -fsSL "$TARBALL_URL" -o "$RUNNER_TEMP/src.tar.gz"
+          SRC_SHA256="$(sha256sum "$RUNNER_TEMP/src.tar.gz" | cut -d' ' -f1)"
+
+          VERSION="$VERSION" SHA256="$SHA256" TARBALL_URL="$TARBALL_URL" SRC_SHA256="$SRC_SHA256" python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          cask_path = Path("Casks/prisma-launcher.rb")
+          cask_text = cask_path.read_text(encoding="utf-8")
+          cask_text = re.sub(r'^  version "[^"]+"$', f'  version "{os.environ["VERSION"]}"', cask_text, flags=re.MULTILINE)
+          cask_text = re.sub(r'^  sha256 (?:"[0-9a-f]{64}"|:no_check)$', f'  sha256 "{os.environ["SHA256"]}"', cask_text, flags=re.MULTILINE)
+          cask_path.write_text(cask_text, encoding="utf-8")
+
+          formula_path = Path("Formula/prisma-launcher.rb")
+          formula_text = formula_path.read_text(encoding="utf-8")
+          formula_text = re.sub(r'^  url "[^"]+"\n', "", formula_text, flags=re.MULTILINE)
+          formula_text = re.sub(r'^  sha256 "[0-9a-f]{64}"\n', "", formula_text, flags=re.MULTILINE)
+          formula_text = re.sub(
+              r'^(  homepage "[^"]+"\n)',
+              rf'\1  url "{os.environ["TARBALL_URL"]}"\n  sha256 "{os.environ["SRC_SHA256"]}"\n',
+              formula_text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          formula_path.write_text(formula_text, encoding="utf-8")
+          PY
+          ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+          python3 scripts/validate_cask.py
+          python3 scripts/validate_formula.py
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: proposed-tap
+          path: |
+            Casks/prisma-launcher.rb
+            Formula/prisma-launcher.rb
+
+      - name: Open Homebrew tap update PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build-macos.outputs.version }}
+        run: |
+          if git diff --quiet Casks/prisma-launcher.rb Formula/prisma-launcher.rb; then
+            echo "Homebrew tap is already up to date for ${VERSION}."
+            exit 0
+          fi
+          branch="chore/tap-v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+          git commit -m "chore(tap): update prisma-launcher to ${VERSION}"
+          git push -f origin "$branch"
+          if ! gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$branch" \
+              --title "chore(tap): update prisma-launcher to ${VERSION}" \
+              --body "Updates \`Casks/prisma-launcher.rb\` and \`Formula/prisma-launcher.rb\` for release \`v${VERSION}\`." || \
+              echo "NOTE: PR creation via Actions token unavailable; download proposed-tap artifact from this run."
+          fi

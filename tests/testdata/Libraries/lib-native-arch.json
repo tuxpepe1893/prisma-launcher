@@ -1,0 +1,46 @@
+{
+    "downloads": {
+        "classifiers": {
+            "natives-osx": {
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-osx.jar",
+                "sha1": "6666666666666666666666666666666666666666",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-osx.jar"
+            },
+            "natives-windows-32": {
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar",
+                "sha1": "7777777777777777777777777777777777777777",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-32.jar"
+            },
+            "natives-windows-64": {
+                "path": "org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar",
+                "sha1": "8888888888888888888888888888888888888888",
+                "size": 4096,
+                "url": "https://example.invalid/libs/org/example/arch/archlib/3.0.0/archlib-3.0.0-natives-windows-64.jar"
+            }
+        }
+    },
+    "extract": {
+        "exclude": [
+            "META-INF/"
+        ]
+    },
+    "name": "org.example.arch:archlib:3.0.0",
+    "natives": {
+        "linux": "natives-linux",
+        "osx": "natives-osx",
+        "windows": "natives-windows-${arch}"
+    },
+    "rules": [
+        {
+            "action": "allow"
+        },
+        {
+            "action": "disallow",
+            "os": {
+                "name": "linux"
+            }
+        }
+    ]
+}

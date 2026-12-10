@@ -1,0 +1,100 @@
+name: Prepare tap update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update:
+    if: github.actor == 'tuxpepe1893' && github.triggering_actor == 'tuxpepe1893'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Prepare latest release cask & Linux formula
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          version="${tag#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --pattern "PrismaLauncher-${version}-macos-arm64.zip" --dir "$RUNNER_TEMP"
+          sha256="$(sha256sum "$RUNNER_TEMP/PrismaLauncher-${version}-macos-arm64.zip" | cut -d' ' -f1)"
+
+          tarball_url="https://github.com/${GITHUB_REPOSITORY}/archive/refs/tags/${tag}.tar.gz"
+          curl -fsSL "$tarball_url" -o "$RUNNER_TEMP/src.tar.gz"
+          src_sha256="$(sha256sum "$RUNNER_TEMP/src.tar.gz" | cut -d' ' -f1)"
+
+          VERSION="$version" SHA256="$sha256" TARBALL_URL="$tarball_url" SRC_SHA256="$src_sha256" python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          cask_path = Path("Casks/prisma-launcher.rb")
+          cask_text = cask_path.read_text(encoding="utf-8")
+          cask_text = re.sub(r'^  version "[^"]+"$', f'  version "{os.environ["VERSION"]}"', cask_text, flags=re.MULTILINE)
+          cask_text = re.sub(r'^  sha256 (?:"[0-9a-f]{64}"|:no_check)$', f'  sha256 "{os.environ["SHA256"]}"', cask_text, flags=re.MULTILINE)
+          cask_path.write_text(cask_text, encoding="utf-8")
+
+          formula_path = Path("Formula/prisma-launcher.rb")
+          formula_text = formula_path.read_text(encoding="utf-8")
+          formula_text = re.sub(r'^  url "[^"]+"\n', "", formula_text, flags=re.MULTILINE)
+          formula_text = re.sub(r'^  sha256 "[0-9a-f]{64}"\n', "", formula_text, flags=re.MULTILINE)
+          formula_text = re.sub(
+              r'^(  homepage "[^"]+"\n)',
+              rf'\1  url "{os.environ["TARBALL_URL"]}"\n  sha256 "{os.environ["SRC_SHA256"]}"\n',
+              formula_text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          formula_path.write_text(formula_text, encoding="utf-8")
+          PY
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+      - run: python3 scripts/validate_cask.py
+      - run: python3 scripts/validate_formula.py
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: proposed-tap
+          path: |
+            Casks/prisma-launcher.rb
+            Formula/prisma-launcher.rb
+
+      - name: Open tap update PR if changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet Casks/prisma-launcher.rb Formula/prisma-launcher.rb; then
+            echo "Homebrew tap is already up to date for ${VERSION}."
+            exit 0
+          fi
+          branch="chore/tap-v${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+          git commit -m "chore(tap): update prisma-launcher to ${VERSION}"
+          git push -f origin "$branch"
+          if ! gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --state open --json number --jq '.[0].number' | grep -q '[0-9]'; then
+            gh pr create \
+              --repo "$GITHUB_REPOSITORY" \
+              --base main \
+              --head "$branch" \
+              --title "chore(tap): update prisma-launcher to ${VERSION}" \
+              --body "Updates \`Casks/prisma-launcher.rb\` and \`Formula/prisma-launcher.rb\` for release \`v${VERSION}\`." || \
+              echo "NOTE: PR creation via Actions token unavailable; download proposed-tap artifact from this run."
+          fi

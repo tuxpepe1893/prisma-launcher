@@ -1,0 +1,99 @@
+{
+    "assetIndex": {
+        "id": "1.0-test",
+        "sha1": "0123456789abcdef0123456789abcdef01234567",
+        "size": 1024,
+        "totalSize": 65536,
+        "url": "https://example.invalid/assets/1.0-test/0123456789abcdef0123456789abcdef01234567/1.0-test.json"
+    },
+    "assets": "1.0-test",
+    "downloads": {
+        "client": {
+            "sha1": "1111111111111111111111111111111111111111",
+            "size": 1048576,
+            "url": "https://example.invalid/game/1.0.0-test/client.jar"
+        },
+        "server": {
+            "sha1": "2222222222222222222222222222222222222222",
+            "size": 1048576,
+            "url": "https://example.invalid/game/1.0.0-test/server.jar"
+        }
+    },
+    "id": "1.0.0-test",
+    "libraries": [
+        {
+            "downloads": {
+                "artifact": {
+                    "path": "com/example/core-util/1.0.0/core-util-1.0.0.jar",
+                    "sha1": "3333333333333333333333333333333333333333",
+                    "size": 4096,
+                    "url": "https://example.invalid/libs/com/example/core-util/1.0.0/core-util-1.0.0.jar"
+                }
+            },
+            "name": "com.example:core-util:1.0.0"
+        },
+        {
+            "downloads": {
+                "artifact": {
+                    "path": "com/example/math-helpers/1.2.3/math-helpers-1.2.3.jar",
+                    "sha1": "4444444444444444444444444444444444444444",
+                    "size": 8192,
+                    "url": "https://example.invalid/libs/com/example/math-helpers/1.2.3/math-helpers-1.2.3.jar"
+                }
+            },
+            "name": "com.example:math-helpers:1.2.3"
+        },
+        {
+            "downloads": {
+                "classifiers": {
+                    "natives-linux": {
+                        "path": "org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-linux.jar",
+                        "sha1": "5555555555555555555555555555555555555555",
+                        "size": 16384,
+                        "url": "https://example.invalid/libs/org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-linux.jar"
+                    },
+                    "natives-osx": {
+                        "path": "org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-osx.jar",
+                        "sha1": "6666666666666666666666666666666666666666",
+                        "size": 16384,
+                        "url": "https://example.invalid/libs/org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-osx.jar"
+                    },
+                    "natives-windows": {
+                        "path": "org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-windows.jar",
+                        "sha1": "7777777777777777777777777777777777777777",
+                        "size": 16384,
+                        "url": "https://example.invalid/libs/org/example/gfx/render-platform/2.0.0/render-platform-2.0.0-natives-windows.jar"
+                    }
+                }
+            },
+            "extract": {
+                "exclude": [
+                    "META-INF/"
+                ]
+            },
+            "name": "org.example.gfx:render-platform:2.0.0",
+            "natives": {
+                "linux": "natives-linux",
+                "osx": "natives-osx",
+                "windows": "natives-windows"
+            },
+            "rules": [
+                {
+                    "action": "allow"
+                },
+                {
+                    "action": "disallow",
+                    "os": {
+                        "name": "osx"
+                    }
+                }
+            ]
+        }
+    ],
+    "mainClass": "org.example.app.Main",
+    "minecraftArguments": "--username ${auth_player_name} --version ${version_name} --gameDir ${game_directory} --assetsDir ${assets_root} --assetIndex ${assets_index_name} --uuid ${auth_uuid} --accessToken ${auth_access_token} --userType ${user_type} --versionType ${version_type}",
+    "minimumLauncherVersion": 18,
+    "releaseTime": "2026-01-01T00:00:00+00:00",
+    "time": "2026-01-02T00:00:00+00:00",
+    "type": "release"
+}

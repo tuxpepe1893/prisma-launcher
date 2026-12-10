@@ -1,0 +1,197 @@
+name: CI (macOS & Linux)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-macos:
+    name: Build & Test (macOS)
+    runs-on: macos-15
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          brew update
+          brew install \
+            qtbase \
+            qtnetworkauth \
+            qtsvg \
+            qtimageformats \
+            extra-cmake-modules \
+            cmark \
+            qrencode \
+            tomlplusplus \
+            libarchive \
+            scdoc \
+            pkgconf \
+            ninja \
+            openjdk@17
+
+      - name: Run Legal & Tap Audits
+        run: |
+          ruby -ryaml -e 'Dir[".github/workflows/*.yml"].sort.each { |f| YAML.safe_load(File.read(f)) }'
+          bash -n scripts/macos_package.sh scripts/macos_build_install.sh scripts/linux_package_deb.sh scripts/linux_package_rpm.sh
+          python3 scripts/legal_audit.py
+          ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
+          python3 scripts/validate_cask.py --syntax-only
+          python3 scripts/validate_formula.py --syntax-only
+
+      - name: Configure CMake
+        run: |
+          export JAVA_HOME="/opt/homebrew/opt/openjdk@17"
+          export PKG_CONFIG_PATH="/opt/homebrew/opt/libarchive/lib/pkgconfig:/opt/homebrew/lib/pkgconfig:${PKG_CONFIG_PATH:-}"
+          export CMAKE_PREFIX_PATH="/opt/homebrew/opt/qtbase;/opt/homebrew/opt/qtnetworkauth;/opt/homebrew/opt/qtsvg;/opt/homebrew/opt/qtimageformats;/opt/homebrew/opt/libarchive;/opt/homebrew/opt/extra-cmake-modules;/opt/homebrew"
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
+            -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
+            -DJava_JAVA_EXECUTABLE="$JAVA_HOME/bin/java" \
+            -DJava_JAVAC_EXECUTABLE="$JAVA_HOME/bin/javac" \
+            -DJava_JAR_EXECUTABLE="$JAVA_HOME/bin/jar"
+
+      - name: Build Prisma Launcher
+        run: cmake --build build --parallel
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure
+
+  build-linux:
+    name: Build & Test (Linux ${{ matrix.distro }} ${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: ${{ matrix.image }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            arch: amd64
+            runner: ubuntu-24.04
+            image: debian:trixie
+          - distro: debian
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            image: debian:trixie
+          - distro: dnf
+            arch: amd64
+            runner: ubuntu-24.04
+            image: fedora:42
+          - distro: dnf
+            arch: arm64
+            runner: ubuntu-24.04-arm
+            image: fedora:42
+    steps:
+      - name: Install Debian build dependencies
+        if: matrix.distro == 'debian'
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential \
+            ca-certificates \
+            cmake \
+            dpkg-dev \
+            extra-cmake-modules \
+            fakeroot \
+            git \
+            gzip \
+            libcmark-dev \
+            libarchive-dev \
+            libgl-dev \
+            libqrencode-dev \
+            libtomlplusplus-dev \
+            ninja-build \
+            openjdk-21-jdk \
+            pkg-config \
+            python3 \
+            qt6-base-dev \
+            qt6-base-dev-tools \
+            qt6-image-formats-plugins \
+            qt6-l10n-tools \
+            qt6-networkauth-dev \
+            qt6-svg-dev \
+            scdoc \
+            tar \
+            zlib1g-dev
+
+      - name: Install DNF build dependencies
+        if: matrix.distro == 'dnf'
+        run: |
+          dnf -y install \
+            ca-certificates \
+            cmake \
+            cmark-devel \
+            extra-cmake-modules \
+            gcc-c++ \
+            git \
+            gzip \
+            java-21-openjdk-devel \
+            libarchive-devel \
+            ninja-build \
+            pkgconf-pkg-config \
+            python3 \
+            qrencode-devel \
+            qt6-qtbase-devel \
+            qt6-qtimageformats \
+            qt6-qtnetworkauth-devel \
+            qt6-qtsvg-devel \
+            rpm-build \
+            scdoc \
+            tar \
+            tomlplusplus-devel \
+            zlib-devel
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Configure & Build Debug + Run Unit Tests
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DBUILD_TESTING=ON \
+            -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF
+          cmake --build build --parallel
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+      - name: Package Debian (.deb) build
+        if: matrix.distro == 'debian'
+        run: ./scripts/linux_package_deb.sh
+
+      - name: Package DNF (.rpm) build
+        if: matrix.distro == 'dnf'
+        run: ./scripts/linux_package_rpm.sh
+
+      - name: Upload Linux package artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: linux-${{ matrix.distro }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7

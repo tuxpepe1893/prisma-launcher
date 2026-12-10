@@ -1,0 +1,11 @@
+{
+    "downloads": {
+        "artifact": {
+            "path": "com/example/examplelib/1.0.0/examplelib-1.0.0.jar",
+            "sha1": "1111111111111111111111111111111111111111",
+            "size": 1024,
+            "url": "https://example.invalid/libs/com/example/examplelib/1.0.0/examplelib-1.0.0.jar"
+        }
+    },
+    "name": "com.example:examplelib:1.0.0"
+}

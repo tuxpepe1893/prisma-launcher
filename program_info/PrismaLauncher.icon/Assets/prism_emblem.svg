@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Prisma Launcher Emblem</title>
+  <defs>
+    <linearGradient id="eTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b81"/>
+      <stop offset="100%" stop-color="#e11d48"/>
+    </linearGradient>
+    <linearGradient id="eLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+    <linearGradient id="eRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9f1239"/>
+      <stop offset="100%" stop-color="#6b0a26"/>
+    </linearGradient>
+    <linearGradient id="eCore" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ffe4e8"/>
+      <stop offset="45%" stop-color="#ff4d6d"/>
+      <stop offset="100%" stop-color="#b91c3c"/>
+    </linearGradient>
+  </defs>
+  <polygon points="256,82 394,202 356,374 256,430 156,374 118,202" fill="#881337"/>
+  <polygon points="256,82 118,202 198,214 256,154" fill="url(#eLeft)"/>
+  <polygon points="256,82 394,202 314,214 256,154" fill="url(#eTop)"/>
+  <polygon points="118,202 156,374 256,430 198,214" fill="#be123c"/>
+  <polygon points="394,202 356,374 256,430 314,214" fill="url(#eRight)"/>
+  <polygon points="256,154 314,214 256,430 198,214" fill="url(#eCore)"/>
+  <polygon points="256,154 314,214 256,282 198,214" fill="#ffffff" fill-opacity="0.28"/>
+  <polyline points="118,202 256,282 394,202" fill="none" stroke="#fff1f2" stroke-opacity="0.50" stroke-width="4" stroke-linejoin="round"/>
+  <line x1="256" y1="82" x2="256" y2="430" stroke="#fff1f2" stroke-opacity="0.38" stroke-width="3"/>
+</svg>

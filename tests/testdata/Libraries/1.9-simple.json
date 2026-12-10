@@ -1,0 +1,83 @@
+{
+    "assets": "1.0-test",
+    "id": "1.0.0-test",
+    "libraries": [
+        {
+            "name": "com.example:core-util:1.0.0"
+        },
+        {
+            "name": "com.example:math-helpers:1.2.3"
+        },
+        {
+            "name": "org.example.audio:sound-engine:2.1.0"
+        },
+        {
+            "name": "org.example.gfx:render-core:2.0.0",
+            "rules": [
+                {
+                    "action": "allow"
+                },
+                {
+                    "action": "disallow",
+                    "os": {
+                        "name": "osx"
+                    }
+                }
+            ]
+        },
+        {
+            "extract": {
+                "exclude": [
+                    "META-INF/"
+                ]
+            },
+            "name": "org.example.gfx:render-platform:2.0.0",
+            "natives": {
+                "linux": "natives-linux",
+                "osx": "natives-osx",
+                "windows": "natives-windows"
+            },
+            "rules": [
+                {
+                    "action": "allow"
+                },
+                {
+                    "action": "disallow",
+                    "os": {
+                        "name": "osx"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "org.example.gfx:render-core:1.9.0",
+            "rules": [
+                {
+                    "action": "allow",
+                    "os": {
+                        "name": "osx"
+                    }
+                }
+            ]
+        },
+        {
+            "extract": {
+                "exclude": [
+                    "META-INF/"
+                ]
+            },
+            "name": "org.example.input:input-platform:1.5.0",
+            "natives": {
+                "linux": "natives-linux",
+                "osx": "natives-osx",
+                "windows": "natives-windows"
+            }
+        }
+    ],
+    "mainClass": "org.example.app.Main",
+    "minecraftArguments": "--username ${auth_player_name} --version ${version_name} --gameDir ${game_directory} --assetsDir ${assets_root} --assetIndex ${assets_index_name} --uuid ${auth_uuid} --accessToken ${auth_access_token} --userType ${user_type} --versionType ${version_type}",
+    "minimumLauncherVersion": 18,
+    "releaseTime": "2026-01-01T00:00:00+00:00",
+    "time": "2026-01-02T00:00:00+00:00",
+    "type": "release"
+}

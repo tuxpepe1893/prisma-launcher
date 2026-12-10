@@ -1,0 +1,13 @@
+name = "Example Mod A"
+filename = "example-mod-a-1.0.0.jar"
+side = "client"
+
+[download]
+url = "https://example.invalid/mods/example-mod-a-1.0.0.jar"
+hash-format = "sha512"
+hash = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+
+[update]
+[update.modrinth]
+mod-id = "ExModA01"
+version = "VerA0001"

@@ -1,0 +1,187 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+    <qresource prefix="/icons/multimc">
+        <file>index.theme</file>
+
+        <!-- Prisma Launcher branding & original geometric icons (GPL-3.0-only) -->
+        <file>scalable/launcher.svg</file>
+        <file>scalable/java.svg</file>
+        <file>16x16/minecraft.png</file>
+        <file>24x24/minecraft.png</file>
+        <file>32x32/minecraft.png</file>
+        <file>48x48/minecraft.png</file>
+        <file>256x256/minecraft.png</file>
+        <file>128x128/unknown_server.png</file>
+        <file>scalable/instances/prisma.svg</file>
+        <file>scalable/instances/crystal.svg</file>
+        <file>scalable/instances/compass.svg</file>
+        <file>scalable/instances/spark.svg</file>
+
+        <!-- KDE Breeze icons (LGPL-3.0-or-later) -->
+        <file>scalable/proxy.svg</file>
+        <file>scalable/language.svg</file>
+        <file>scalable/screenshots.svg</file>
+        <file>scalable/copy.svg</file>
+        <file>scalable/help.svg</file>
+        <file>scalable/news.svg</file>
+        <file>scalable/shaderpacks.svg</file>
+
+        <!-- Star, Oxygen icons (LGPL-3.0-or-later). -->
+        <file>16x16/star.png</file>
+        <file>24x24/star.png</file>
+        <file>32x32/star.png</file>
+        <file>48x48/star.png</file>
+        <file>64x64/star.png</file>
+
+        <!-- "folder-remote", Oxygen icons (LGPL-3.0-or-later). Used for the worlds folder -->
+        <file>16x16/worlds.png</file>
+        <file>22x22/worlds.png</file>
+        <file>32x32/worlds.png</file>
+        <file>48x48/worlds.png</file>
+        <file>64x64/worlds.png</file>
+
+        <!-- Report bug (MultiMC Contributors, Apache-2.0 / GPL-3.0-only). -->
+        <file>scalable/bug.svg</file>
+        <file>16x16/bug.png</file>
+        <file>22x22/bug.png</file>
+        <file>32x32/bug.png</file>
+        <file>48x48/bug.png</file>
+        <file>64x64/bug.png</file>
+
+        <file>scalable/custom-commands.svg</file>
+        <file>scalable/datapacks.svg</file>
+
+        <!-- Show mods folder, Oxygen icons (LGPL-3.0-or-later). -->
+        <file>scalable/centralmods.svg</file>
+        <file>16x16/centralmods.png</file>
+        <file>22x22/centralmods.png</file>
+        <file>32x32/centralmods.png</file>
+        <file>48x48/centralmods.png</file>
+        <file>64x64/centralmods.png</file>
+
+        <!-- Status indicators (MultiMC Contributors, Apache-2.0 / GPL-3.0-only). -->
+        <file>16x16/status-bad.png</file>
+        <file>24x24/status-bad.png</file>
+        <file>22x22/status-bad.png</file>
+        <file>32x32/status-bad.png</file>
+        <file>48x48/status-bad.png</file>
+        <file>64x64/status-bad.png</file>
+
+        <file>16x16/status-good.png</file>
+        <file>24x24/status-good.png</file>
+        <file>22x22/status-good.png</file>
+        <file>32x32/status-good.png</file>
+        <file>48x48/status-good.png</file>
+        <file>64x64/status-good.png</file>
+
+        <file>16x16/status-yellow.png</file>
+        <file>24x24/status-yellow.png</file>
+        <file>22x22/status-yellow.png</file>
+        <file>32x32/status-yellow.png</file>
+        <file>48x48/status-yellow.png</file>
+        <file>64x64/status-yellow.png</file>
+
+        <file>16x16/status-running.png</file>
+        <file>24x24/status-running.png</file>
+        <file>22x22/status-running.png</file>
+        <file>32x32/status-running.png</file>
+        <file>48x48/status-running.png</file>
+        <file>64x64/status-running.png</file>
+        <file>scalable/status-running.svg</file>
+
+        <!-- Plugin (blue recolor), Oxygen icons (LGPL-3.0-or-later). -->
+        <file>16x16/loadermods.png</file>
+        <file>24x24/loadermods.png</file>
+        <file>32x32/loadermods.png</file>
+        <file>64x64/loadermods.png</file>
+
+        <!-- Plugin (green original), Oxygen icons (LGPL-3.0-or-later). -->
+        <file>16x16/coremods.png</file>
+        <file>24x24/coremods.png</file>
+        <file>32x32/coremods.png</file>
+        <file>64x64/coremods.png</file>
+
+        <!-- Resource packs, Oxygen icons (LGPL-3.0-or-later). -->
+        <file>16x16/resourcepacks.png</file>
+        <file>24x24/resourcepacks.png</file>
+        <file>32x32/resourcepacks.png</file>
+        <file>64x64/resourcepacks.png</file>
+
+        <!-- Refresh, Oxygen icons (LGPL-3.0-or-later). -->
+        <file>16x16/refresh.png</file>
+        <file>22x22/refresh.png</file>
+        <file>32x32/refresh.png</file>
+        <file>48x48/refresh.png</file>
+        <file>64x64/refresh.png</file>
+
+        <!-- Settings, system-settings-3 (LGPL-2.1-or-later). -->
+        <file>16x16/settings.png</file>
+        <file>22x22/settings.png</file>
+        <file>32x32/settings.png</file>
+        <file>48x48/settings.png</file>
+        <file>64x64/settings.png</file>
+
+        <!-- Same, used for instance settings -->
+        <file>16x16/instance-settings.png</file>
+        <file>22x22/instance-settings.png</file>
+        <file>32x32/instance-settings.png</file>
+        <file>48x48/instance-settings.png</file>
+        <file>64x64/instance-settings.png</file>
+
+        <file>16x16/status-locked.png</file>
+        <file>22x22/status-locked.png</file>
+        <file>32x32/status-locked.png</file>
+        <file>scalable/status-locked.svg</file>
+
+        <file>16x16/status-linked.png</file>
+        <file>22x22/status-linked.png</file>
+        <file>32x32/status-linked.png</file>
+        <file>48x48/status-linked.png</file>
+        <file>64x64/status-linked.png</file>
+        <file>scalable/status-linked.svg</file>
+
+        <!-- View folder, Oxygen icons (elected under LGPL-2.1-or-later / LGPL-3.0-or-later). -->
+        <file>scalable/viewfolder.svg</file>
+        <file>16x16/viewfolder.png</file>
+        <file>22x22/viewfolder.png</file>
+        <file>32x32/viewfolder.png</file>
+        <file>48x48/viewfolder.png</file>
+        <file>64x64/viewfolder.png</file>
+
+        <!-- Generic account placeholder silhouette (GPL-3.0-only) -->
+        <file>8x8/noaccount.png</file>
+        <file>16x16/noaccount.png</file>
+        <file>24x24/noaccount.png</file>
+        <file>32x32/noaccount.png</file>
+        <file>48x48/noaccount.png</file>
+
+        <file alias="8x8/accounts.png">8x8/noaccount.png</file>
+        <file alias="16x16/accounts.png">16x16/noaccount.png</file>
+        <file alias="24x24/accounts.png">24x24/noaccount.png</file>
+        <file alias="32x32/accounts.png">32x32/noaccount.png</file>
+        <file alias="48x48/accounts.png">48x48/noaccount.png</file>
+
+        <!-- Log file, Crystal Clear icons by Everaldo Coelho (LGPL-2.1-or-later) -->
+        <file>16x16/log.png</file>
+        <file>24x24/log.png</file>
+        <file>32x32/log.png</file>
+        <file>48x48/log.png</file>
+        <file>64x64/log.png</file>
+
+        <!-- Generic camera silhouette placeholder when loading screenshot images (MultiMC Contributors, Apache-2.0 / GPL-3.0-only) -->
+        <file>scalable/screenshot-placeholder.svg</file>
+
+        <!-- Oxygen icons (LGPL-3.0-or-later). -->
+        <file>scalable/delete.svg</file>
+        <file>scalable/tag.svg</file>
+        <file>scalable/rename.svg</file>
+        <file>scalable/shortcut.svg</file>
+        <file>scalable/export.svg</file>
+        <file>scalable/launch.svg</file>
+        <file>scalable/server.svg</file>
+        <file>scalable/appearance.svg</file>
+        <file>scalable/about.svg</file>
+        <file>scalable/new.svg</file>
+        <file>scalable/checkupdate.svg</file>
+    </qresource>
+</RCC>
