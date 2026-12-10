@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -114,10 +115,11 @@ class LoggingOAuthHttpServerReplyHandler final : public QOAuthHttpServerReplyHan
 MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(silent)
 {
     m_clientId = APPLICATION->getMSAClientID();
-    if (QCoreApplication::applicationFilePath().startsWith("/tmp/.mount_") || APPLICATION->isPortable() || !isSchemeHandlerRegistered())
-
-    {
-        auto replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
+    // Always prefer the RFC 8252 loopback HTTP callback (http://127.0.0.1:<port>/) over a custom
+    // URI scheme so Microsoft Entra / Live OAuth succeeds reliably across macOS, Linux, Windows,
+    // unsigned bundles, and custom Azure app registrations without scheme registration mismatches.
+    auto* replyHandler = new LoggingOAuthHttpServerReplyHandler(this);
+    if (replyHandler->isListening()) {
         replyHandler->setCallbackText(QString(R"XXX(
     <noscript>
       <meta http-equiv="Refresh" content="0; URL=%1" />
@@ -130,6 +132,8 @@ MSAStep::MSAStep(AccountData* data, bool silent) : AuthStep(data), m_silent(sile
                                           .arg(BuildConfig.LOGIN_CALLBACK_URL));
         m_oauth2.setReplyHandler(replyHandler);
     } else {
+        delete replyHandler;
+        qWarning() << "Loopback OAuth HTTP reply handler failed to listen; falling back to custom URL scheme handler.";
         m_oauth2.setReplyHandler(new CustomOAuthOobReplyHandler(this));
     }
     m_oauth2.setAuthorizationUrl(QUrl("https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize"));

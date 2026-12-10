@@ -341,8 +341,11 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     m_worldToJoin = parser.value("world");
     m_profileToUse = parser.value("profile");
     if (parser.isSet("offline")) {
-        m_launchOffline = true;
-        m_offlineName = parser.value("offline");
+        std::cerr << "Offline launch mode is disabled in Prisma Launcher. A signed-in Microsoft account owning Minecraft: Java Edition is "
+                     "required."
+                  << std::endl;
+        m_status = Application::Failed;
+        return;
     }
     m_liveCheck = parser.isSet("alive");
 
@@ -1459,6 +1462,10 @@ void Application::messageReceived(const QByteArray& message)
         QString profile = received.args["profile"];
         bool offline = received.args["offline_enabled"] == "true";
         QString offlineName = received.args["offline_name"];
+        if (offline) {
+            qWarning() << "Refusing offline launch request: an authenticated Microsoft account owning Minecraft: Java Edition is required.";
+            return;
+        }
 
         MinecraftInstance* instance = nullptr;
         if (!id.isEmpty()) {
@@ -1528,6 +1535,10 @@ bool Application::launch(MinecraftInstance* instance,
                          MinecraftAccountPtr accountToUse,
                          const QString& offlineName)
 {
+    if (mode != LaunchMode::Normal) {
+        qWarning() << "Refusing non-normal launch mode: an authenticated Microsoft account owning Minecraft: Java Edition is required.";
+        return false;
+    }
     if (m_updateRunning) {
         qDebug() << "Cannot launch instances while an update is running. Please try again when updates are completed.";
     } else if (instance->canLaunch()) {

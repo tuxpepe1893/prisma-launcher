@@ -60,7 +60,6 @@
 #include "launch/steps/TextPrint.h"
 #include "minecraft/MinecraftInstance.h"
 #include "tasks/Task.h"
-#include "ui/dialogs/ChooseOfflineNameDialog.h"
 
 LaunchController::LaunchController() = default;
 
@@ -127,12 +126,13 @@ void LaunchController::decideAccount()
 
 LaunchDecision LaunchController::decideLaunchMode()
 {
-    if (m_wantedLaunchMode == LaunchMode::Demo) {
-        CustomMessageBox::selectable(m_parentWidget, tr("Demo Mode Disabled"),
-                                     tr("Demo mode is disabled in %1.\n"
-                                        "Please sign in with a Microsoft account that owns Minecraft: Java Edition.")
-                                         .arg(BuildConfig.LAUNCHER_DISPLAYNAME),
-                                     QMessageBox::Warning, QMessageBox::Ok)
+    if (m_wantedLaunchMode != LaunchMode::Normal) {
+        CustomMessageBox::selectable(
+            m_parentWidget, tr("Authenticated Microsoft Account Required"),
+            tr("Demo and offline launch modes are disabled in %1.\n"
+               "Please sign in with a Microsoft account that owns Minecraft: Java Edition.")
+                .arg(BuildConfig.LAUNCHER_DISPLAYNAME),
+            QMessageBox::Warning, QMessageBox::Ok)
             ->exec();
         return LaunchDecision::Abort;
     }
@@ -141,21 +141,8 @@ LaunchDecision LaunchController::decideLaunchMode()
         return LaunchDecision::Abort;
     }
 
-    const auto* accounts = APPLICATION->accounts();
-    MinecraftAccountPtr accountToCheck = nullptr;
-
-    if (m_accountToUse->accountType() != AccountType::Offline) {
-        accountToCheck = m_accountToUse->ownsMinecraft() ? m_accountToUse : nullptr;
-    } else if (const auto defaultAccount = accounts->defaultAccount(); defaultAccount && defaultAccount->ownsMinecraft()) {
-        accountToCheck = defaultAccount;
-    } else {
-        for (int i = 0; i < accounts->count(); i++) {
-            if (const auto account = accounts->at(i); account->ownsMinecraft()) {
-                accountToCheck = account;
-                break;
-            }
-        }
-    }
+    MinecraftAccountPtr accountToCheck =
+        (m_accountToUse->accountType() == AccountType::MSA && m_accountToUse->ownsMinecraft()) ? m_accountToUse : nullptr;
 
     if (!accountToCheck) {
         auto reply = CustomMessageBox::selectable(
@@ -173,8 +160,9 @@ LaunchDecision LaunchController::decideLaunchMode()
 
     auto state = accountToCheck->accountState();
     const bool needsRefresh =
-        m_wantedLaunchMode == LaunchMode::Normal && (state == AccountState::Offline || accountToCheck->shouldRefresh());
-    if (state == AccountState::Unchecked || state == AccountState::Errored || needsRefresh) {
+        (state == AccountState::Offline || state == AccountState::Unchecked || state == AccountState::Errored ||
+         accountToCheck->shouldRefresh());
+    if (needsRefresh) {
         accountToCheck->refresh();
         state = AccountState::Working;
     }
@@ -199,6 +187,20 @@ LaunchDecision LaunchController::decideLaunchMode()
 
     QString reauthReason;
     switch (state) {
+        case AccountState::Online:
+            if (!accountToCheck->ownsMinecraft() || accountToCheck->accessToken().isEmpty()) {
+                CustomMessageBox::selectable(
+                    m_parentWidget, tr("Minecraft Ownership Required"),
+                    tr("Your Microsoft account could not be verified as owning Minecraft: Java Edition."),
+                    QMessageBox::Warning, QMessageBox::Ok)
+                    ->exec();
+                return LaunchDecision::Abort;
+            }
+            m_actualLaunchMode = LaunchMode::Normal;
+            return LaunchDecision::Continue;  // All good to go
+        case AccountState::Offline:
+            reauthReason = tr("Unable to verify '%1' online with Microsoft/Minecraft services").arg(accountToCheck->profileName());
+            break;
         case AccountState::Errored:
             reauthReason = tr("An error occurred while refreshing '%1'").arg(accountToCheck->profileName());
             break;
@@ -212,9 +214,8 @@ LaunchDecision LaunchController::decideLaunchMode()
             reauthReason = tr("'%1' no longer exists on the servers").arg(accountToCheck->profileName());
             break;
         default:
-            m_actualLaunchMode =
-                state == AccountState::Online && m_wantedLaunchMode == LaunchMode::Normal ? LaunchMode::Normal : LaunchMode::Offline;
-            return LaunchDecision::Continue;  // All good to go
+            reauthReason = tr("'%1' could not be verified online").arg(accountToCheck->profileName());
+            break;
     }
 
     if (reauthenticateAccount(accountToCheck, reauthReason)) {
@@ -226,51 +227,11 @@ LaunchDecision LaunchController::decideLaunchMode()
 
 QString LaunchController::askOfflineName(const QString& playerName, bool* ok)
 {
+    Q_UNUSED(playerName);
     if (ok != nullptr) {
         *ok = false;
     }
-
-    QString title, message;
-    title = tr("Player name");
-    switch (m_actualLaunchMode) {
-        case LaunchMode::Normal:
-            Q_ASSERT(false);
-            return "";
-        case LaunchMode::Demo:
-            Q_ASSERT(false);
-            return "";
-        case LaunchMode::Offline:
-            if (m_wantedLaunchMode == LaunchMode::Normal) {
-                auto netErr = m_accountToUse->accountData()->networkError;
-                if (Net::isServerError(netErr)) {
-                    title = tr("Auth servers offline");
-                    message = tr("The Minecraft authentication servers are currently unavailable, launching in offline mode.\n\n");
-                } else {
-                    title = tr("No internet connection");
-                    message = tr("You are not connected to the Internet, launching in offline mode.\n\n");
-                }
-            }
-            message += tr("Choose your offline mode player name");
-            break;
-    }
-
-    const QString lastOfflinePlayerName = APPLICATION->settings()->get("LastOfflinePlayerName").toString();
-    QString usedname = lastOfflinePlayerName.isEmpty() ? playerName : lastOfflinePlayerName;
-
-    ChooseOfflineNameDialog dialog(message, m_parentWidget);
-    dialog.setWindowTitle(title);
-    dialog.setUsername(usedname);
-    if (dialog.exec() != QDialog::Accepted) {
-        return {};
-    }
-
-    usedname = dialog.getUsername();
-    APPLICATION->settings()->set("LastOfflinePlayerName", usedname);
-
-    if (ok != nullptr) {
-        *ok = true;
-    }
-    return usedname;
+    return {};
 }
 
 void LaunchController::login()
@@ -286,8 +247,9 @@ void LaunchController::login()
         return;
     }
 
-    if (m_actualLaunchMode == LaunchMode::Demo) {
-        emitFailed(tr("Demo mode is disabled in %1; please sign in with a Microsoft account owning Minecraft: Java Edition.")
+    if (m_actualLaunchMode != LaunchMode::Normal || !m_accountToUse || m_accountToUse->accountType() != AccountType::MSA ||
+        !m_accountToUse->ownsMinecraft()) {
+        emitFailed(tr("An authenticated Microsoft account owning Minecraft: Java Edition is required in %1.")
                        .arg(BuildConfig.LAUNCHER_DISPLAYNAME));
         return;
     }
@@ -296,27 +258,18 @@ void LaunchController::login()
     m_session->launchMode = m_actualLaunchMode;
     m_accountToUse->fillSession(m_session);
 
-    if (m_accountToUse->accountType() != AccountType::Offline) {
-        if (m_actualLaunchMode == LaunchMode::Normal && !m_accountToUse->hasProfile()) {
-            // Now handle setting up a profile name here...
-            if (ProfileSetupDialog dialog(m_accountToUse, m_parentWidget); dialog.exec() != QDialog::Accepted) {
-                emitAborted();
-                return;
-            }
+    if (!m_accountToUse->hasProfile()) {
+        // Now handle setting up a profile name here...
+        if (ProfileSetupDialog dialog(m_accountToUse, m_parentWidget); dialog.exec() != QDialog::Accepted) {
+            emitAborted();
+            return;
         }
+        m_accountToUse->fillSession(m_session);
+    }
 
-        if (m_actualLaunchMode == LaunchMode::Offline && m_accountToUse->accountType() != AccountType::Offline) {
-            bool ok = false;
-            QString name = m_offlineName;
-            if (name.isEmpty()) {
-                name = askOfflineName(m_session->player_name, &ok);
-                if (!ok) {
-                    emitAborted();
-                    return;
-                }
-            }
-            m_session->MakeOffline(name);
-        }
+    if (m_session->access_token.isEmpty()) {
+        emitFailed(tr("Missing authenticated Microsoft session token."));
+        return;
     }
 
     launchInstance();

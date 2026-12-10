@@ -50,6 +50,7 @@ class EditableLabel;
 class LaunchController;
 class NewsChecker;
 class QLabel;
+class QPushButton;
 class QTextEdit;
 class QToolButton;
 class InstanceProxyModel;
@@ -242,11 +243,19 @@ class MainWindow : public QMainWindow {
     void instanceFromInstanceTask(InstanceTask* task);
 
     void handleInstanceRename(const QString& before, const QString& after);
+    void updateAuthGate();
+    void signInWithMicrosoft();
+    bool ensureSignedInOwner();
 
    private:
     Ui::MainWindow* ui;
     // these are managed by Qt's memory management model!
     InstanceView* view = nullptr;
+    QWidget* m_authGateWidget = nullptr;
+    QLabel* m_authGateTitle = nullptr;
+    QLabel* m_authGateSubtitle = nullptr;
+    QPushButton* m_authGateSignInButton = nullptr;
+    QPushButton* m_authGateAccountsButton = nullptr;
     InstanceProxyModel* proxymodel = nullptr;
     QToolButton* newsLabel = nullptr;
     QLabel* m_statusLeft = nullptr;

@@ -8,6 +8,10 @@
 LoginWizardPage::LoginWizardPage(QWidget* parent) : BaseWizardPage(parent), ui(new Ui::LoginWizardPage)
 {
     ui->setupUi(this);
+    auto* accounts = APPLICATION->accounts();
+    connect(accounts, &AccountList::listChanged, this, &QWizardPage::completeChanged);
+    connect(accounts, &AccountList::defaultAccountChanged, this, &QWizardPage::completeChanged);
+    connect(accounts, &AccountList::listActivityChanged, this, &QWizardPage::completeChanged);
 }
 
 LoginWizardPage::~LoginWizardPage()
@@ -19,7 +23,12 @@ void LoginWizardPage::initializePage() {}
 
 bool LoginWizardPage::validatePage()
 {
-    return true;
+    return isComplete();
+}
+
+bool LoginWizardPage::isComplete() const
+{
+    return APPLICATION->accounts()->anyAccountIsValid();
 }
 
 void LoginWizardPage::retranslate()

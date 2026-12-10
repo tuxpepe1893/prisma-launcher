@@ -15,6 +15,7 @@ class LoginWizardPage : public BaseWizardPage {
 
     void initializePage() override;
     bool validatePage() override;
+    bool isComplete() const override;
     void retranslate() override;
    private slots:
     void on_pushButton_clicked();

@@ -9,9 +9,10 @@
 #include "Application.h"
 #include "Logging.h"
 #include "minecraft/auth/Parsers.h"
-#include "net/Request.h"
 #include "net/NetJob.h"
+#include "net/NetUtils.h"
 #include "net/RawHeaderProxy.h"
+#include "net/Request.h"
 #include "tasks/Task.h"
 
 EntitlementsStep::EntitlementsStep(AccountData* data) : AuthStep(data) {}
@@ -49,9 +50,32 @@ void EntitlementsStep::onRequestDone(QByteArray* response)
 {
     qCDebug(authCredentials()) << *response;
 
-    // TODO: check presence of same entitlementsRequestId?
-    // TODO: validate JWTs?
-    Parsers::parseMinecraftEntitlements(*response, m_data->minecraftEntitlement);
+    if (m_request->error() != QNetworkReply::NoError) {
+        m_data->minecraftEntitlement = MinecraftEntitlement();
+        qWarning() << "Entitlements check failed:" << m_request->error() << m_request->errorString();
+        if (Net::isApplicationError(m_request->error()) && !Net::isServerError(m_request->error())) {
+            emit finished(AccountTaskState::STATE_FAILED_SOFT,
+                          tr("Failed to verify Minecraft ownership: %1").arg(m_request->errorString()));
+        } else {
+            m_data->networkError = m_request->error();
+            emit finished(AccountTaskState::STATE_OFFLINE,
+                          tr("Failed to verify Minecraft ownership: %1").arg(m_request->errorString()));
+        }
+        return;
+    }
+
+    if (!Parsers::parseMinecraftEntitlements(*response, m_data->minecraftEntitlement)) {
+        m_data->minecraftEntitlement = MinecraftEntitlement();
+        emit finished(AccountTaskState::STATE_FAILED_SOFT, tr("Failed to parse Minecraft ownership response."));
+        return;
+    }
+
+    if (!m_data->minecraftEntitlement.ownsMinecraft) {
+        emit finished(AccountTaskState::STATE_FAILED_HARD,
+                      tr("This Microsoft account does not own Minecraft: Java Edition. Prisma Launcher requires a Microsoft account with "
+                         "verified Minecraft: Java Edition ownership."));
+        return;
+    }
 
     emit finished(AccountTaskState::STATE_WORKING, tr("Got entitlements"));
 }

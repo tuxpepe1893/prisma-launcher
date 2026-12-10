@@ -313,8 +313,7 @@ void HorizonPrepareStep::proceed()
     }
 
     const bool hasVerifiedOwner = APPLICATION && APPLICATION->accounts() && APPLICATION->accounts()->anyAccountIsValid();
-    const bool isAuthorizedSession =
-        hasValidOwnerSession() || (m_session && m_session->launchMode == LaunchMode::Offline && hasVerifiedOwner);
+    const bool isAuthorizedSession = hasValidOwnerSession() && hasVerifiedOwner;
     if (!isAuthorizedSession) {
         const QString msg =
             tr("Launching Horizon requires signing in with a Microsoft account that owns Minecraft: Java Edition.");

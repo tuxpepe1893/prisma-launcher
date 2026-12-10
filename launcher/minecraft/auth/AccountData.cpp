@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -290,7 +291,8 @@ bool AccountData::resumeStateFromV3(QJsonObject data)
     if (typeS == "MSA") {
         type = AccountType::MSA;
     } else if (typeS == "Offline") {
-        type = AccountType::Offline;
+        qWarning() << "Rejecting offline account data: only authenticated Microsoft accounts are supported.";
+        return false;
     } else {
         qWarning() << "Failed to parse account data: type is not recognized.";
         return false;
@@ -313,11 +315,7 @@ bool AccountData::resumeStateFromV3(QJsonObject data)
 
     minecraftProfile = profileFromJSONV3(data, "profile");
     if (!entitlementFromJSONV3(data, minecraftEntitlement)) {
-        if (minecraftProfile.validity != Validity::None) {
-            minecraftEntitlement.canPlayMinecraft = true;
-            minecraftEntitlement.ownsMinecraft = true;
-            minecraftEntitlement.validity = Validity::Assumed;
-        }
+        minecraftEntitlement = MinecraftEntitlement();
     }
 
     validity_ = minecraftProfile.validity;

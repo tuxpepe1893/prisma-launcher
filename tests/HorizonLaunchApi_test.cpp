@@ -333,17 +333,15 @@ class HorizonLaunchApiTest : public QObject {
         demoSession->MakeDemo(QStringLiteral("Player"), QStringLiteral("00000000000000000000000000000000"));
         QVERIFY(!Horizon::authorizeLaunchSession(demoSession, true, api).allowed);
 
-        // Offline mode rejected without verified owning account
+        // Offline mode rejected even with verified owning account
         auto offlineSession = std::make_shared<AuthSession>();
         offlineSession->MakeOffline(QStringLiteral("Player"));
         offlineSession->launchMode = LaunchMode::Offline;
         QVERIFY(!Horizon::authorizeLaunchSession(offlineSession, false, api).allowed);
+        QVERIFY(!Horizon::authorizeLaunchSession(offlineSession, true, api).allowed);
 
-        // Offline mode allowed with verified owning account
-        const auto offlineOk = Horizon::authorizeLaunchSession(offlineSession, true, api);
-        QVERIFY(offlineOk.allowed);
-        QVERIFY(!offlineOk.useOnlineSessionStdin);
-        QVERIFY(offlineOk.useOfflineSinglePlayer);
+        // Online MSA rejected if verified owner account is missing
+        QVERIFY(!Horizon::authorizeLaunchSession(msaSession, false, api).allowed);
 
         // Online MSA rejected if client lacks --session-stdin
         Horizon::ClientApiInfo noStdinApi;

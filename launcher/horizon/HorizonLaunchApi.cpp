@@ -306,6 +306,12 @@ SessionAuthorizationResult authorizeLaunchSession(const AuthSessionPtr& session,
         return result;
     }
 
+    if (!hasVerifiedOwnerAccount) {
+        result.errorMessage = QStringLiteral(
+            "Launching Horizon requires a signed-in, authenticated Microsoft account that owns Minecraft: Java Edition.");
+        return result;
+    }
+
     const bool hasMsaSession = session->launchMode == LaunchMode::Normal &&
                                session->user_type.compare(QStringLiteral("msa"), Qt::CaseInsensitive) == 0 &&
                                !session->access_token.isEmpty();
@@ -321,24 +327,8 @@ SessionAuthorizationResult authorizeLaunchSession(const AuthSessionPtr& session,
         return result;
     }
 
-    if (session->launchMode == LaunchMode::Offline) {
-        if (!hasVerifiedOwnerAccount) {
-            result.errorMessage = QStringLiteral(
-                "Offline launch requires at least one Microsoft account in Prisma Launcher that owns Minecraft: Java Edition.");
-            return result;
-        }
-        if (!api.hasOption(QStringLiteral("--developer-single-player"))) {
-            result.errorMessage = QStringLiteral(
-                "Horizon client does not support offline single-player mode (--developer-single-player).");
-            return result;
-        }
-        result.allowed = true;
-        result.useOfflineSinglePlayer = true;
-        return result;
-    }
-
     result.errorMessage = QStringLiteral(
-        "A valid Microsoft account session owning Minecraft: Java Edition is required to launch Horizon.");
+        "Offline and unauthenticated sessions are disabled. Sign in with a Microsoft account owning Minecraft: Java Edition.");
     return result;
 }
 

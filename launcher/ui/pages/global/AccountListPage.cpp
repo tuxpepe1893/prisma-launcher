@@ -45,7 +45,6 @@
 
 #include <QDebug>
 
-#include "ui/dialogs/ChooseOfflineNameDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/MSALoginDialog.h"
 
@@ -92,7 +91,8 @@ AccountListPage::~AccountListPage()
 void AccountListPage::updateMsaCapability()
 {
     const bool supportsMsa = (APPLICATION->capabilities() & Application::SupportsMSA) != 0;
-    ui->actionAddMicrosoft->setVisible(supportsMsa);
+    ui->actionAddMicrosoft->setVisible(true);
+    ui->actionAddMicrosoft->setEnabled(supportsMsa);
     if (supportsMsa) {
         ui->actionAddMicrosoft->setToolTip(tr("Add a Microsoft account owning Minecraft: Java Edition."));
         ui->listView->setEmptyString(
@@ -102,7 +102,7 @@ void AccountListPage::updateMsaCapability()
         ui->actionAddMicrosoft->setToolTip(tr("No Microsoft Authentication client ID was set."));
         ui->listView->setEmptyString(
             tr("Microsoft Authentication requires a Microsoft / Azure OAuth Client ID.\n"
-               "Open Settings -> APIs -> Microsoft Authentication to set your Client ID "
+               "Open Settings -> Services -> Microsoft Authentication to set your Client ID "
                "(or build with -DLauncher_MSA_CLIENT_ID=<uuid>)."));
     }
 }
@@ -144,30 +144,6 @@ void AccountListPage::on_actionAddMicrosoft_triggered()
 {
     auto account = MSALoginDialog::newAccount(this);
     if (account) {
-        m_accounts->addAccount(account);
-        if (m_accounts->count() == 1) {
-            m_accounts->setDefaultAccount(account);
-        }
-    }
-}
-
-void AccountListPage::on_actionAddOffline_triggered()
-{
-    if (!m_accounts->anyAccountIsValid()) {
-        QMessageBox::warning(this, tr("Error"),
-                             tr("You must add a Microsoft account that owns Minecraft before you can add an offline account."
-                                "<br><br>"
-                                "If you have lost your account you can contact Microsoft for support."));
-        return;
-    }
-
-    ChooseOfflineNameDialog dialog(tr("Please enter your desired username to add your offline account."), this);
-    if (dialog.exec() != QDialog::Accepted) {
-        return;
-    }
-
-    if (const MinecraftAccountPtr account = MinecraftAccount::createOffline(dialog.getUsername())) {
-        account->login()->start();  // The task will complete here.
         m_accounts->addAccount(account);
         if (m_accounts->count() == 1) {
             m_accounts->setDefaultAccount(account);

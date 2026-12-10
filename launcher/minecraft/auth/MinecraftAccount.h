@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -116,7 +117,31 @@ class MinecraftAccount : public QObject, public Usable {
 
     AccountType accountType() const noexcept { return data.type; }
 
-    bool ownsMinecraft() const { return data.type != AccountType::Offline && data.minecraftEntitlement.ownsMinecraft; }
+    bool ownsMinecraft() const
+    {
+        return data.type == AccountType::MSA && data.minecraftEntitlement.ownsMinecraft &&
+               data.minecraftEntitlement.validity != Validity::None && !data.accessToken().isEmpty() && data.validity_ != Validity::None;
+    }
+
+    bool isAuthenticatedOwner() const
+    {
+        if (!ownsMinecraft()) {
+            return false;
+        }
+        switch (accountState()) {
+            case AccountState::Online:
+            case AccountState::Unchecked:
+            case AccountState::Working:
+                return true;
+            case AccountState::Offline:
+            case AccountState::Disabled:
+            case AccountState::Errored:
+            case AccountState::Expired:
+            case AccountState::Gone:
+                return false;
+        }
+        return false;
+    }
 
     bool hasProfile() const { return data.profileId().size() != 0; }
 

@@ -103,6 +103,7 @@
 #include "ui/dialogs/ExportPackDialog.h"
 #include "ui/dialogs/IconPickerDialog.h"
 #include "ui/dialogs/ImportResourceDialog.h"
+#include "ui/dialogs/MSALoginDialog.h"
 #include "ui/dialogs/NewInstanceDialog.h"
 #include "ui/dialogs/NewsDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
@@ -340,6 +341,53 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
         ui->horizontalLayout->addWidget(view);
+
+        // Auth gate overlay shown until an authenticated Microsoft account owning Minecraft: Java Edition is signed in
+        m_authGateWidget = new QWidget(ui->centralWidget);
+        m_authGateWidget->setObjectName(QStringLiteral("authGateWidget"));
+        auto* gateOuter = new QVBoxLayout(m_authGateWidget);
+        gateOuter->addStretch(1);
+
+        auto* logoLabel = new QLabel(m_authGateWidget);
+        logoLabel->setAlignment(Qt::AlignCenter);
+        logoLabel->setPixmap(APPLICATION->logo().pixmap(72, 72));
+        gateOuter->addWidget(logoLabel);
+
+        m_authGateTitle = new QLabel(m_authGateWidget);
+        m_authGateTitle->setAlignment(Qt::AlignCenter);
+        QFont titleFont = m_authGateTitle->font();
+        titleFont.setPointSize(titleFont.pointSize() + 6);
+        titleFont.setBold(true);
+        m_authGateTitle->setFont(titleFont);
+        gateOuter->addWidget(m_authGateTitle);
+
+        m_authGateSubtitle = new QLabel(m_authGateWidget);
+        m_authGateSubtitle->setAlignment(Qt::AlignCenter);
+        m_authGateSubtitle->setWordWrap(true);
+        m_authGateSubtitle->setMinimumWidth(460);
+        m_authGateSubtitle->setMaximumWidth(520);
+        m_authGateSubtitle->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Minimum);
+        gateOuter->addWidget(m_authGateSubtitle, 0, Qt::AlignHCenter);
+
+        gateOuter->addSpacing(12);
+
+        auto* gateButtons = new QHBoxLayout();
+        gateButtons->addStretch(1);
+        m_authGateSignInButton = new QPushButton(m_authGateWidget);
+        m_authGateSignInButton->setMinimumHeight(36);
+        m_authGateSignInButton->setDefault(true);
+        connect(m_authGateSignInButton, &QPushButton::clicked, this, &MainWindow::signInWithMicrosoft);
+        gateButtons->addWidget(m_authGateSignInButton);
+
+        m_authGateAccountsButton = new QPushButton(m_authGateWidget);
+        m_authGateAccountsButton->setMinimumHeight(36);
+        connect(m_authGateAccountsButton, &QPushButton::clicked, this, &MainWindow::on_actionManageAccounts_triggered);
+        gateButtons->addWidget(m_authGateAccountsButton);
+        gateButtons->addStretch(1);
+
+        gateOuter->addLayout(gateButtons);
+        gateOuter->addStretch(1);
+        ui->horizontalLayout->addWidget(m_authGateWidget);
     }
     // The cat background
     {
@@ -483,6 +531,22 @@ void MainWindow::retranslateUi()
         if (action->toolTip().contains("%1"))
             action->setToolTip(action->toolTip().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
     }
+
+    if (m_authGateTitle) {
+        m_authGateTitle->setText(tr("Microsoft Account Sign-In Required"));
+    }
+    if (m_authGateSubtitle) {
+        m_authGateSubtitle->setText(
+            tr("Only signed-in, authenticated Microsoft accounts with verified Minecraft: Java Edition ownership can use %1.")
+                .arg(BuildConfig.LAUNCHER_DISPLAYNAME));
+    }
+    if (m_authGateSignInButton) {
+        m_authGateSignInButton->setText(tr("Sign in with Microsoft"));
+    }
+    if (m_authGateAccountsButton) {
+        m_authGateAccountsButton->setText(tr("Manage Accounts"));
+    }
+    updateAuthGate();
 }
 
 MainWindow::~MainWindow() {}
@@ -765,6 +829,7 @@ void MainWindow::defaultAccountChanged()
 
     MinecraftAccountPtr account = APPLICATION->accounts()->defaultAccount();
 
+    updateAuthGate();
     // FIXME: this needs adjustment for MSA
     if (account && account->profileName() != "") {
         auto profileLabel = profileInUseFilter(account->displayName(), account->isInUse());
@@ -778,6 +843,7 @@ void MainWindow::defaultAccountChanged()
         return;
     }
 
+    updateAuthGate();
     // Set the icon to the "no account" icon.
     ui->actionAccountsButton->setIcon(QIcon::fromTheme("noaccount"));
     ui->actionAccountsButton->setText(tr("Accounts"));
@@ -901,6 +967,9 @@ void MainWindow::on_actionCopyInstance_triggered()
 
 void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& extra_info)
 {
+    if (!ensureSignedInOwner()) {
+        return;
+    }
     QString groupName;
     do {
         QObject* obj = sender();
@@ -1048,6 +1117,8 @@ void MainWindow::processURLs(QList<QUrl> urls)
                     receivedData.insert(it->first, it->second);
                 emit APPLICATION->oauthReplyRecieved(receivedData);
                 continue;
+            } else if (!ensureSignedInOwner()) {
+                return;
             } else if (url.scheme() == BuildConfig.LAUNCHER_APP_BINARY_NAME && isExternalURLImport) {
                 // Prisma Launcher URL protocol instance import
                 // preferred import format: prismalauncher://import?url=ENCODED
@@ -1429,6 +1500,7 @@ void MainWindow::globalSettingsClosed()
     updateThemeMenu();
     updateStatusCenter();
     updateCatState();
+    updateAuthGate();
     // This needs to be done to prevent UI elements disappearing in the event the config is changed
     // but Prism Launcher exits abnormally, causing the window state to never be saved:
     APPLICATION->settings()->set("MainWindowState", QString::fromUtf8(saveState().toBase64()));
@@ -1437,6 +1509,9 @@ void MainWindow::globalSettingsClosed()
 
 void MainWindow::on_actionEditInstance_triggered()
 {
+    if (!ensureSignedInOwner()) {
+        return;
+    }
     if (!m_selectedInstance)
         return;
 
@@ -1684,6 +1759,9 @@ void MainWindow::changeEvent(QEvent* event)
 
 void MainWindow::instanceActivated(QModelIndex index)
 {
+    if (!ensureSignedInOwner()) {
+        return;
+    }
     if (!index.isValid())
         return;
     QString id = index.data(InstanceList::InstanceIDRole).toString();
@@ -1707,6 +1785,9 @@ void MainWindow::instanceActivated(QModelIndex index)
 
 void MainWindow::on_actionLaunchInstance_triggered()
 {
+    if (!ensureSignedInOwner()) {
+        return;
+    }
     if (m_selectedInstance && !m_selectedInstance->isRunning()) {
         APPLICATION->launch(m_selectedInstance);
     }
@@ -1915,4 +1996,69 @@ void MainWindow::handleInstanceRename(const QString& before, const QString& afte
     if (syncGroup) {
         APPLICATION->instances()->setInstanceGroup(newID, origGroup);
     }
+}
+
+void MainWindow::updateAuthGate()
+{
+    const bool hasOwner = APPLICATION->accounts()->anyAccountIsValid();
+    const bool supportsMsa = (APPLICATION->capabilities() & Application::SupportsMSA) != 0;
+
+    if (m_authGateWidget) {
+        m_authGateWidget->setVisible(!hasOwner);
+    }
+    if (view) {
+        view->setVisible(hasOwner);
+    }
+    if (m_authGateSignInButton) {
+        m_authGateSignInButton->setEnabled(supportsMsa);
+    }
+
+    ui->actionAddInstance->setEnabled(hasOwner);
+    if (!hasOwner) {
+        ui->instanceToolBar->setEnabled(false);
+        setInstanceActionsEnabled(false);
+        ui->actionLaunchInstance->setEnabled(false);
+        ui->actionKillInstance->setEnabled(false);
+    } else if (m_selectedInstance) {
+        ui->instanceToolBar->setEnabled(true);
+        setInstanceActionsEnabled(true);
+        ui->actionLaunchInstance->setEnabled(m_selectedInstance->canLaunch());
+        ui->actionKillInstance->setEnabled(m_selectedInstance->isRunning());
+    }
+}
+
+void MainWindow::signInWithMicrosoft()
+{
+    auto account = MSALoginDialog::newAccount(this);
+    if (account) {
+        auto* accounts = APPLICATION->accounts();
+        accounts->addAccount(account);
+        if (!accounts->defaultAccount() || accounts->count() == 1) {
+            accounts->setDefaultAccount(account);
+        }
+        updateAuthGate();
+    }
+}
+
+bool MainWindow::ensureSignedInOwner()
+{
+    if (APPLICATION->accounts()->anyAccountIsValid()) {
+        return true;
+    }
+
+    auto reply = CustomMessageBox::selectable(
+                     this, tr("Microsoft Account Sign-In Required"),
+                     tr("Only signed-in, authenticated Microsoft accounts with verified Minecraft: Java Edition ownership can use %1.\n\n"
+                        "Would you like to sign in with Microsoft now?")
+                         .arg(BuildConfig.LAUNCHER_DISPLAYNAME),
+                     QMessageBox::Information, QMessageBox::Yes | QMessageBox::No)
+                     ->exec();
+    if (reply == QMessageBox::Yes) {
+        if ((APPLICATION->capabilities() & Application::SupportsMSA) != 0) {
+            signInWithMicrosoft();
+        } else {
+            APPLICATION->ShowGlobalSettings(this, "accounts");
+        }
+    }
+    return APPLICATION->accounts()->anyAccountIsValid();
 }

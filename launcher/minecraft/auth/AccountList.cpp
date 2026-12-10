@@ -2,6 +2,7 @@
 /*
  *  Prism Launcher - Minecraft Launcher
  *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Modified 2026 by Prisma Launcher Contributors.
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -97,6 +98,10 @@ const MinecraftAccountPtr AccountList::at(int i) const
 
 void AccountList::addAccount(const MinecraftAccountPtr account)
 {
+    if (!account || account->accountType() != AccountType::MSA || !account->ownsMinecraft()) {
+        qWarning() << "Refusing to add unauthenticated or non-owning account to AccountList.";
+        return;
+    }
     // NOTE: Do not allow adding something that's already there. We shouldn't let it continue
     // because of the signal / slot connections after this.
     if (m_accounts.contains(account)) {
@@ -376,7 +381,7 @@ QVariant AccountList::headerData(int section, [[maybe_unused]] Qt::Orientation o
                 case ProfileNameColumn:
                     return tr("Minecraft username associated with the account.");
                 case TypeColumn:
-                    return tr("Type of the account (MSA or Offline)");
+                    return tr("Type of the account (MSA)");
                 case StatusColumn:
                     return tr("Current status of the account.");
                 default:
@@ -477,6 +482,10 @@ bool AccountList::loadV3(QJsonObject& root)
         QJsonObject accountObj = accountVal.toObject();
         MinecraftAccountPtr account = MinecraftAccount::loadFromJsonV3(accountObj);
         if (account.get() != nullptr) {
+            if (account->accountType() != AccountType::MSA || !account->ownsMinecraft()) {
+                qWarning() << "Skipping stored account without verified Microsoft Minecraft ownership.";
+                continue;
+            }
             auto profileId = account->profileId();
             if (profileId.size()) {
                 if (findAccountByProfileId(profileId) != -1) {
@@ -572,7 +581,7 @@ void AccountList::setListFilePath(QString path, bool autosave)
 bool AccountList::anyAccountIsValid()
 {
     for (auto account : m_accounts) {
-        if (account->ownsMinecraft()) {
+        if (account && account->isAuthenticatedOwner()) {
             return true;
         }
     }
