@@ -41,13 +41,14 @@ Because macOS builds are not signed with an Apple Developer ID certificate or no
 
 ```bash
 brew tap tuxpepe1893/prisma-launcher https://github.com/tuxpepe1893/prisma-launcher
+brew trust tuxpepe1893/prisma-launcher # Required on Homebrew 7+ for third-party formulae
 
-# macOS (Cask)
-brew install --cask prisma-launcher
-brew upgrade --cask prisma-launcher
+# macOS (Cask — always pass --cask so Homebrew does not select the Linux formula)
+brew install --cask tuxpepe1893/prisma-launcher/prisma-launcher
+brew upgrade --cask tuxpepe1893/prisma-launcher/prisma-launcher
 
 # Linux (Formula - Untested; add --HEAD before first tagged release)
-brew install prisma-launcher
+brew install tuxpepe1893/prisma-launcher/prisma-launcher
 brew upgrade prisma-launcher
 ```
 
