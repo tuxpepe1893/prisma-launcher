@@ -29,7 +29,7 @@ REQUIRED_PATTERNS = [
     (r'^\s*desc\s+".+"$', "desc stanza"),
     (r'^\s*homepage\s+"https://github\.com/tuxpepe1893/prisma-launcher"$', "homepage stanza"),
     (r'^\s*livecheck\s+do$', "livecheck block"),
-    (r'^\s*depends_on\s+macos:\s+">= :ventura"$', "macos dependency stanza"),
+    (r'^\s*depends_on\s+macos:\s+:ventura$', "macos dependency stanza"),
     (r'^\s*depends_on\s+arch:\s+:arm64$', "arm64 dependency stanza"),
     (r'^\s*app\s+"Prisma Launcher\.app"$', "app stanza"),
     (r'^\s*zap\s+trash:\s+\[$', "zap trash block"),

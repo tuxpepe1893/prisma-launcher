@@ -52,18 +52,24 @@ Prisma Launcher is a clean, GPL-3.0-only fork of [Prism Launcher](https://github
 This repository serves as a unified Homebrew tap for both **macOS** ([`Casks/prisma-launcher.rb`](Casks/prisma-launcher.rb)) and **Linux** ([`Formula/prisma-launcher.rb`](Formula/prisma-launcher.rb)).
 
 ```bash
-# Add this repository as a Homebrew tap
+# Add this repository as a Homebrew tap (explicit URL is required because the tap lives in this repo)
 brew tap tuxpepe1893/prisma-launcher https://github.com/tuxpepe1893/prisma-launcher
+
+# On Homebrew 7+, trust the third-party tap if prompted
+brew trust tuxpepe1893/prisma-launcher
 ```
 
 ### macOS (Apple Silicon `arm64`)
 
+> [!NOTE]
+> Always include `--cask` on macOS. Because this tap also provides a Linux-only formula with the same name (`Formula/prisma-launcher.rb`), omitting `--cask` causes Homebrew to attempt loading the Linux formula instead.
+
 ```bash
 # Install Prisma Launcher (unsigned / ad-hoc signed cask)
-brew install --cask prisma-launcher
+brew install --cask tuxpepe1893/prisma-launcher/prisma-launcher
 
 # Upgrade to the latest release
-brew upgrade --cask prisma-launcher
+brew upgrade --cask tuxpepe1893/prisma-launcher/prisma-launcher
 
 # Uninstall (add --zap to remove preferences & caches)
 brew uninstall --cask prisma-launcher
@@ -190,7 +196,7 @@ ruby -c Casks/prisma-launcher.rb Formula/prisma-launcher.rb
 ```bash
 sudo apt update
 sudo apt install -y \
-  build-essential cmake dpkg-dev extra-cmake-modules fakeroot \
+  build-essential cmake cmark dpkg-dev extra-cmake-modules fakeroot \
   libcmark-dev libarchive-dev libgl-dev libqrencode-dev libtomlplusplus-dev \
   ninja-build openjdk-21-jdk pkg-config python3 \
   qt6-base-dev qt6-base-dev-tools qt6-image-formats-plugins \
