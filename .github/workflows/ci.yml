@@ -50,6 +50,8 @@ jobs:
 
       - name: Run Legal & Cask Audits
         run: |
+          ruby -ryaml -e 'Dir[".github/workflows/*.yml"].sort.each { |f| YAML.safe_load(File.read(f)) }'
+          bash -n scripts/macos_package_sign.sh scripts/macos_build_sign_install.sh
           python3 scripts/legal_audit.py
           ruby -c Casks/prisma-launcher.rb
           python3 scripts/validate_cask.py --syntax-only

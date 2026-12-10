@@ -25,7 +25,7 @@ jobs:
       version: ${{ steps.meta.outputs.version }}
       release_tag: ${{ steps.meta.outputs.release_tag }}
       zip_name: ${{ steps.meta.outputs.zip_name }}
-      sha256: ${{ steps.meta.outputs.sha256 }}
+      sha256: ${{ steps.package.outputs.sha256 }}
     steps:
       - name: Validate release tag
         id: meta
@@ -120,15 +120,17 @@ jobs:
           security import "$CERT_PATH" -P "$MACOS_CERT_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security default-keychain -d user -s "$KEYCHAIN_PATH"
           rm -f "$CERT_PATH"
 
           echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
       - name: Build, FINDEAT-sign, optional notarize, and package macOS app
+        id: package
         env:
           REQUIRE_FINDEAT_SIGN: "1"
-          SIGN_ID: ${{ secrets.MACOS_SIGN_IDENTITY || 'Developer ID Application: FINDEAT LTD (48R46AVQST)' }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
           APP_VERSION: ${{ steps.meta.outputs.version }}
           APP_ARCH: arm64
           APPLE_NOTARY_KEY_P8_BASE64: ${{ secrets.APPLE_NOTARY_KEY_P8_BASE64 }}
@@ -138,6 +140,7 @@ jobs:
           APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
+          export SIGN_ID="${MACOS_SIGN_IDENTITY:-Developer ID Application: FINDEAT LTD (48R46AVQST)}"
           if [ -n "${APPLE_NOTARY_KEY_P8_BASE64:-}" ] && [ -n "${APPLE_NOTARY_KEY_ID:-}" ] && [ -n "${APPLE_NOTARY_ISSUER_ID:-}" ]; then
             export APPLE_NOTARY_KEY_PATH="$RUNNER_TEMP/AuthKey_${APPLE_NOTARY_KEY_ID}.p8"
             printf '%s' "$APPLE_NOTARY_KEY_P8_BASE64" | base64 --decode > "$APPLE_NOTARY_KEY_PATH"
@@ -162,6 +165,7 @@ jobs:
             security delete-keychain "$KEYCHAIN_PATH" || true
           fi
           security list-keychains -d user -s login.keychain-db || true
+          security default-keychain -d user -s login.keychain-db || true
 
       - name: Upload signed macOS archive
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
