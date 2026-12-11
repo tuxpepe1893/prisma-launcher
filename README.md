@@ -42,6 +42,7 @@ Prisma Launcher is a clean, GPL-3.0-only fork of [Prism Launcher](https://github
 | :--- | :--- |
 | **Horizon Integration** | Delegates launch preparation and execution through the Horizon launch API (`HorizonPrepareStep`, `HorizonLaunchStep`, `HorizonLaunchApi`). |
 | **Mojang EULA Compliance** | Requires an authenticated Microsoft account verified to own Minecraft Java Edition (`Owning`); offline Demo/bypass launches are disabled. |
+| **Microsoft OAuth Client ID** | No upstream/third-party MSA Client ID is bundled (`Launcher_MSA_CLIENT_ID=""` by default). Supply `-DLauncher_MSA_CLIENT_ID=<uuid>` at CMake configure time (or `LAUNCHER_MSA_CLIENT_ID` secret in Release CI), or enter your Azure AD Application Client ID when prompted on login / in **Settings → APIs**. |
 | **macOS Apple Silicon (`arm64`)** | Native Qt 6 + C++ bundle distributed unsigned (ad-hoc signed) via Homebrew Cask and release `.zip` archives with self-contained frameworks and bundled licenses. |
 | **Linux (`arm64` / `amd64`, Untested)** | Automated Debian (`.deb`), Fedora/DNF (`.rpm`), and Homebrew Linux Formula builds compiled and unit-tested (`QT_QPA_PLATFORM=offscreen`) in CI. **Untested on real Linux desktops as of now.** |
 | **Windows (`amd64` / `arm64`, Untested)** | Automated MSVC + vcpkg (`x64-windows` / `arm64-windows`) `.zip` builds compiled and unit-tested (`QT_QPA_PLATFORM=offscreen`) in CI via [`scripts/windows_package.ps1`](scripts/windows_package.ps1). **Untested on real Windows machines as of now.** |

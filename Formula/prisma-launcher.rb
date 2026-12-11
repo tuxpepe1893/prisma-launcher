@@ -29,7 +29,7 @@ class PrismaLauncher < Formula
   depends_on "zlib"
 
   def install
-    java_home = Formula["openjdk@21"].opt_prefix
+    java_home = formula_opt_prefix("openjdk@21")
     ENV["JAVA_HOME"] = java_home
 
     args = %W[

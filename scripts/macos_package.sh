@@ -45,12 +45,18 @@ if [ -x "$JAVA_HOME/bin/java" ]; then
   )
 fi
 
+MSA_CLIENT_ID_FLAGS=()
+if [ -n "${LAUNCHER_MSA_CLIENT_ID:-}" ]; then
+  MSA_CLIENT_ID_FLAGS+=("-DLauncher_MSA_CLIENT_ID=${LAUNCHER_MSA_CLIENT_ID}")
+fi
+
 cmake -S "$ROOT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_OSX_DEPLOYMENT_TARGET=13.0 \
   -DBUILD_TESTING=OFF \
   -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
   -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
+  "${MSA_CLIENT_ID_FLAGS[@]}" \
   "${JAVA_FLAGS[@]}"
 
 cmake --build "$BUILD_DIR" --parallel

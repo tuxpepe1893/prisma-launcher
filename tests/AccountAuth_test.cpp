@@ -51,7 +51,7 @@ QJsonObject makeValidMsaAccountJson(bool ownsMinecraft, const QString& accessTok
 
     return QJsonObject{
         { QStringLiteral("type"), QStringLiteral("MSA") },
-        { QStringLiteral("msa-client-id"), QStringLiteral("c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb") },
+        { QStringLiteral("msa-client-id"), QStringLiteral("00000000-0000-4000-8000-000000000001") },
         { QStringLiteral("ygg"), ygg },
         { QStringLiteral("profile"), profile },
         { QStringLiteral("entitlement"), entitlement },

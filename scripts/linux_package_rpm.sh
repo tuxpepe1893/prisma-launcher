@@ -29,12 +29,18 @@ fi
 
 RPM_ARCH="${APP_ARCH:-$(rpm --eval '%{_arch}')}"
 
+MSA_CLIENT_ID_FLAGS=()
+if [ -n "${LAUNCHER_MSA_CLIENT_ID:-}" ]; then
+  MSA_CLIENT_ID_FLAGS+=("-DLauncher_MSA_CLIENT_ID=${LAUNCHER_MSA_CLIENT_ID}")
+fi
+
 cmake -S "$ROOT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_BUILD_TYPE=Release \
   -DBUILD_TESTING=OFF \
   -DCMAKE_INSTALL_PREFIX=/usr \
   -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
-  -DLauncher_BUILD_PLATFORM="dnf-${RPM_ARCH}"
+  -DLauncher_BUILD_PLATFORM="dnf-${RPM_ARCH}" \
+  "${MSA_CLIENT_ID_FLAGS[@]}"
 
 cmake --build "$BUILD_DIR" --parallel
 

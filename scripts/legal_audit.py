@@ -80,7 +80,7 @@ DISCLAIMER_FILES = [
     "program_info/io.github.tuxpepe1893.PrismaLauncher.metainfo.xml.in",
 ]
 
-SKIP_DIRS = {".git", "build", "build-release", "install", "dist", "LICENSES"}
+SKIP_DIRS = {".git", "build", "build-test", "build-release", "install", "dist", "LICENSES"}
 
 GLOBAL_FORBIDDEN_PATTERNS = [
     "meta.prismlauncher.org",
@@ -97,6 +97,7 @@ GLOBAL_FORBIDDEN_PATTERNS = [
     "docs/RELEASE_SIGNING.md",
     "macos_package_sign.sh",
     "macos_build_sign_install.sh",
+    "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb",
 ]
 
 TESTS_FORBIDDEN_PATTERNS = [

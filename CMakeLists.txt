@@ -264,10 +264,9 @@ endif()
 
 # API Keys
 # NOTE: Provide your own API keys at CMake configure time if needed.
-# By using this Microsoft Identity Platform client ID in your builds you accept the terms of use at
-# https://docs.microsoft.com/en-us/legal/microsoft-identity-platform/terms-of-use
+# Upstream Prism Launcher API keys have been intentionally cleared.
 
-set(Launcher_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING "Client ID you can get from Microsoft Identity Platform when you register an application")
+set(Launcher_MSA_CLIENT_ID "" CACHE STRING "Client ID you can get from Microsoft Identity Platform when you register an application")
 
 set(Launcher_CURSEFORGE_API_KEY "" CACHE STRING "API key for the CurseForge platform")
 

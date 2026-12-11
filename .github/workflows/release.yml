@@ -104,6 +104,7 @@ jobs:
         env:
           APP_VERSION: ${{ steps.meta.outputs.version }}
           APP_ARCH: arm64
+          LAUNCHER_MSA_CLIENT_ID: ${{ secrets.LAUNCHER_MSA_CLIENT_ID }}
         run: |
           ./scripts/macos_package.sh
           sha="$(cut -d' ' -f1 "dist/${{ steps.meta.outputs.zip_name }}.sha256")"
@@ -248,12 +249,14 @@ jobs:
         if: matrix.distro == 'debian'
         env:
           APP_VERSION: ${{ steps.meta.outputs.version }}
+          LAUNCHER_MSA_CLIENT_ID: ${{ secrets.LAUNCHER_MSA_CLIENT_ID }}
         run: ./scripts/linux_package_deb.sh
 
       - name: Package DNF (.rpm) release archive
         if: matrix.distro == 'dnf'
         env:
           APP_VERSION: ${{ steps.meta.outputs.version }}
+          LAUNCHER_MSA_CLIENT_ID: ${{ secrets.LAUNCHER_MSA_CLIENT_ID }}
         run: ./scripts/linux_package_rpm.sh
 
       - name: Upload Linux release archive
@@ -367,8 +370,13 @@ jobs:
           VCPKG_ROOT: ${{ github.workspace }}\cmake\vcpkg
           VCPKG_DEFAULT_BINARY_CACHE: C:\vcpkg-cache
           QT_QPA_PLATFORM: offscreen
+          LAUNCHER_MSA_CLIENT_ID: ${{ secrets.LAUNCHER_MSA_CLIENT_ID }}
         run: |
           $toolchain = "${{ github.workspace }}/cmake/vcpkg/scripts/buildsystems/vcpkg.cmake".Replace('\', '/')
+          $msaArgs = @()
+          if (-not [string]::IsNullOrWhiteSpace($env:LAUNCHER_MSA_CLIENT_ID)) {
+            $msaArgs += "-DLauncher_MSA_CLIENT_ID=$env:LAUNCHER_MSA_CLIENT_ID"
+          }
           cmake -S . -B build -G Ninja `
             "-DCMAKE_TOOLCHAIN_FILE=$toolchain" `
             "-DVCPKG_TARGET_TRIPLET=${{ matrix.vcpkg_triplet }}" `
@@ -377,7 +385,8 @@ jobs:
             "-DCMAKE_BUILD_TYPE=Release" `
             "-DBUILD_TESTING=ON" `
             "-DLauncher_ENABLE_JAVA_DOWNLOADER=OFF" `
-            "-DLauncher_BUILD_PLATFORM=windows-${{ matrix.arch }}"
+            "-DLauncher_BUILD_PLATFORM=windows-${{ matrix.arch }}" `
+            @msaArgs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build --parallel
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

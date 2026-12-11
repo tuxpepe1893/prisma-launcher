@@ -47,8 +47,11 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QColor>
+#include <QInputDialog>
+#include <QMessageBox>
 #include <QPainter>
 #include <QPixmap>
+#include <QRegularExpression>
 #include <QSize>
 #include <QUrl>
 #include <QtWidgets/QPushButton>
@@ -96,6 +99,31 @@ MSALoginDialog::MSALoginDialog(QWidget* parent) : QDialog(parent), ui(new Ui::MS
 
 int MSALoginDialog::exec()
 {
+    if (APPLICATION->getMSAClientID().trimmed().isEmpty()) {
+        static const QRegularExpression uuidRegex(
+            QStringLiteral("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"));
+
+        QString candidate;
+        while (true) {
+            bool ok = false;
+            candidate = QInputDialog::getText(
+                            this, tr("Microsoft Identity Platform Client ID"),
+                            tr("No Microsoft Authentication Client ID is configured in this build.\n"
+                               "Please enter your own Microsoft Identity Platform (Azure AD) Application Client ID (UUID):"),
+                            QLineEdit::Normal, candidate, &ok)
+                            .trimmed();
+            if (!ok) {
+                return QDialog::Rejected;
+            }
+            if (uuidRegex.match(candidate).hasMatch()) {
+                APPLICATION->settings()->set("MSAClientIDOverride", candidate);
+                break;
+            }
+            QMessageBox::warning(this, tr("Invalid Client ID"),
+                                 tr("The entered Client ID is not a valid UUID (expected format: xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx)."));
+        }
+    }
+
     // Setup the login task and start it
     m_account = MinecraftAccount::createBlankMSA();
     auto handleSuccess = [this](AuthFlow* otherTask) {
