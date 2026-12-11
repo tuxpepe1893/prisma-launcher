@@ -5,8 +5,8 @@
 class PrismaLauncher < Formula
   desc "Independent open-source launcher for the Horizon ecosystem"
   homepage "https://github.com/tuxpepe1893/prisma-launcher"
-  url "https://github.com/tuxpepe1893/prisma-launcher/archive/refs/tags/v12.0.0.tar.gz"
-  sha256 "19b27465e0606c0b4601055bda82b2060037d7c9ad046ded09b5a8dd946fec2c"
+  url "https://github.com/tuxpepe1893/prisma-launcher/archive/refs/tags/v12.0.1.tar.gz"
+  sha256 "f4c25bee1a766da9fcb07a92291e55753452035ad2c989f21b9bc44cd6a1f944"
   license "GPL-3.0-only"
   head "https://github.com/tuxpepe1893/prisma-launcher.git", branch: "main"
 
