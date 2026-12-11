@@ -56,8 +56,8 @@ cmake -S "$ROOT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DBUILD_TESTING=OFF \
   -DCMAKE_INSTALL_PREFIX="$INSTALL_DIR" \
   -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
-  "${MSA_CLIENT_ID_FLAGS[@]}" \
-  "${JAVA_FLAGS[@]}"
+  ${MSA_CLIENT_ID_FLAGS[@]+"${MSA_CLIENT_ID_FLAGS[@]}"} \
+  ${JAVA_FLAGS[@]+"${JAVA_FLAGS[@]}"}
 
 cmake --build "$BUILD_DIR" --parallel
 rm -rf "$INSTALL_DIR"

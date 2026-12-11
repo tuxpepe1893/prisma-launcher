@@ -39,7 +39,7 @@ cmake -S "$ROOT_DIR" -B "$BUILD_DIR" -G Ninja \
   -DCMAKE_INSTALL_PREFIX=/usr \
   -DLauncher_ENABLE_JAVA_DOWNLOADER=OFF \
   -DLauncher_BUILD_PLATFORM="debian-${DEB_ARCH}" \
-  "${MSA_CLIENT_ID_FLAGS[@]}"
+  ${MSA_CLIENT_ID_FLAGS[@]+"${MSA_CLIENT_ID_FLAGS[@]}"}
 
 cmake --build "$BUILD_DIR" --parallel
 
