@@ -1,6 +1,6 @@
 cask "prisma-launcher" do
-  version "12.0.0"
-  sha256 "fd08caa1260a775a151b1e613615ed60ba03de05ab5056985ad8b3893ce06efe"
+  version "12.0.1"
+  sha256 "3d7e4ee85ee212ff22e458683c8c6bd10b2dcd74b9a4d58379c8d84813343aed"
 
   url "https://github.com/tuxpepe1893/prisma-launcher/releases/download/v#{version}/PrismaLauncher-#{version}-macos-arm64.zip"
   name "Prisma Launcher"
