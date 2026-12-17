@@ -111,7 +111,7 @@ jobs:
           echo "sha256=$sha" >> "$GITHUB_OUTPUT"
 
       - name: Upload unsigned macOS archive
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-archive-macos-arm64
           path: dist/*
@@ -260,7 +260,7 @@ jobs:
         run: ./scripts/linux_package_rpm.sh
 
       - name: Upload Linux release archive
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-archive-linux-${{ matrix.distro }}-${{ matrix.arch }}
           path: dist/*
@@ -403,7 +403,7 @@ jobs:
           pwsh -File scripts/windows_package.ps1 -Arch ${{ matrix.arch }} -Version $env:APP_VERSION
 
       - name: Upload Windows release archive
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-archive-windows-${{ matrix.arch }}
           path: dist/*
@@ -513,7 +513,7 @@ jobs:
           python3 scripts/validate_cask.py
           python3 scripts/validate_formula.py
 
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: proposed-tap
           path: |
